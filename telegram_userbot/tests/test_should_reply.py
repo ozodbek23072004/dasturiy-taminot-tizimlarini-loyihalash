@@ -44,10 +44,6 @@ def test_bot_message_is_ignored():
     assert ShouldReply(policy())(make_message(is_bot=True), BotState()) is False
 
 
-def test_empty_message_is_ignored():
-    assert ShouldReply(policy())(make_message(text="   "), BotState()) is False
-
-
 def test_old_message_is_ignored():
     assert ShouldReply(policy())(make_message(age_seconds=999), BotState()) is False
 

@@ -39,8 +39,6 @@ class ShouldReply:
             return False
         if policy.only_contacts and not message.is_contact:
             return False
-        if message.is_empty:
-            return False
 
         # bot qayta ishga tushganda eski xabarlarga javob bermaymiz
         if message.age_seconds > policy.max_age_seconds:

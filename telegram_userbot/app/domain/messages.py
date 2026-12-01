@@ -2,11 +2,24 @@
 
 Bu yerdagi har bir sinf — tizimning "tili". Ular Telegram yoki OpenAI
 haqida hech narsa bilmaydi: faqat o'z ma'lumotlari va o'z qoidalari.
+
+Har bir obyekt yaratilishida o'zini tekshiradi (validatsiya). Shu tufayli
+noto'g'ri ma'lumot bilan ishlaydigan kod umuman paydo bo'lmaydi.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+
+from app.domain.errors import (
+    EmptyMessageError,
+    InvalidChatError,
+    InvalidUserError,
+    MessageTooLongError,
+)
+
+# Telegram matnli xabarining amaliy chegarasi
+MAX_TEXT_LENGTH = 4096
 
 
 @dataclass(frozen=True)
@@ -28,27 +41,32 @@ class ChatMessage:
     is_service: bool = False
     age_seconds: float = 0.0
 
-    @property
-    def is_empty(self) -> bool:
-        """Stiker, rasm, ovoz yoki bo'sh matn."""
-        return not self.text.strip()
+    def __post_init__(self) -> None:
+        if not isinstance(self.chat_id, int) or self.chat_id <= 0:
+            raise InvalidChatError(
+                f"chat_id musbat butun son bo'lishi kerak, berildi: {self.chat_id!r}"
+            )
+        if not isinstance(self.sender_id, int) or self.sender_id <= 0:
+            raise InvalidUserError(
+                f"sender_id musbat butun son bo'lishi kerak, berildi: {self.sender_id!r}"
+            )
+        if not isinstance(self.text, str):
+            raise EmptyMessageError("xabar matni satr bo'lishi kerak")
+        if not self.text.strip():
+            raise EmptyMessageError("bo'sh xabar yuborib bo'lmaydi")
+        if len(self.text) > MAX_TEXT_LENGTH:
+            raise MessageTooLongError(
+                f"xabar {MAX_TEXT_LENGTH} belgidan oshmasligi kerak "
+                f"(berildi: {len(self.text)})"
+            )
+        if self.age_seconds < 0:
+            raise InvalidUserError("xabar yoshi manfiy bo'lishi mumkin emas")
 
     def truncated(self, limit: int) -> "ChatMessage":
         """Matnni ruxsat etilgan uzunlikkacha qisqartiradi."""
         if len(self.text) <= limit:
             return self
-        return ChatMessage(
-            chat_id=self.chat_id,
-            sender_id=self.sender_id,
-            text=self.text[:limit],
-            message_id=self.message_id,
-            is_private=self.is_private,
-            is_incoming=self.is_incoming,
-            is_bot=self.is_bot,
-            is_contact=self.is_contact,
-            is_service=self.is_service,
-            age_seconds=self.age_seconds,
-        )
+        return replace(self, text=self.text[:limit])
 
 
 @dataclass

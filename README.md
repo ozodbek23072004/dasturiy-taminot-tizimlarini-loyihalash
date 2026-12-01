@@ -10,15 +10,21 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 ├── REJA_L1_L5.md              # L1–L5 uchun batafsil ish rejasi (skrinshot joylari bilan)
 ├── Pasted image.png           # laboratoriya mashg'ulotlari jadvali (L1–L15)
 ├── laboratoriya_ishlari/      # laboratoriya hisobotlari (docx)
-│   ├── Laboratoriya_ishi_1_Git_GitHub.docx
-│   ├── Laboratoriya_ishi_2_Boshlangich_tuzilma.docx
-│   ├── Laboratoriya_ishi_3_Toza_oltiyoqlama_arxitektura.docx
-│   ├── Laboratoriya_ishi_4_Predmet_sohasi_obyektlari.docx
-│   ├── Laboratoriya_ishi_5_Bogliqliklar_va_andozalar.docx
-│   ├── Laboratoriya_ishi_6_REST_API.docx
-│   ├── Laboratoriya_ishi_7_Texnik_hujjatlar.docx
-│   └── Laboratoriya_ishi_8_Malumotlar_bazasi.docx
+│   ├── Laboratoriya_ishi_1.docx
+│   ├── Laboratoriya_ishi_2.docx
+│   └── Laboratoriya_ishi_3.docx
 └── telegram_userbot/          # amaliy loyiha (Telethon + OpenAI)
+    ├── app/
+    │   ├── domain/            # obyektlar va qoidalar (tashqi kutubxonasiz)
+    │   ├── ports/             # interfeyslar: AIProvider, MessageSender, ...
+    │   ├── usecases/          # ShouldReply, GenerateReply, DeliverReply, Debounce
+    │   ├── adapters/          # Telethon, OpenAI, JSON, xotira
+    │   ├── container.py       # composition root
+    │   ├── handlers.py        # Telegram voqealari
+    │   └── main.py
+    ├── demo/                  # konsol interfeys va obyektlar ko'rgazmasi
+    ├── scripts/               # yordamchi skriptlar
+    ├── tests/                 # pytest testlari
     ├── bot.py
     ├── requirements.txt
     ├── .env.example
@@ -71,6 +77,17 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env      # API_ID, API_HASH, AI_API_KEY ni to'ldiring
 python bot.py             # birinchi ishga tushishda telefon raqami + kod so'raydi
+```
+
+**Telegram'siz sinash**
+
+Yadro Telegram'ni bilmagani uchun uni konsoldan ham ishlatish mumkin:
+
+```bash
+python -m app.main --check      # qatlamlar va sozlamalar tekshiruvi
+python -m demo.inspect_domain   # obyektlar jadvali va validatsiya namunalari
+python -m demo.cli --offline    # savol-javob (soxta AI, tarmoqsiz)
+pip install -r requirements-dev.txt && pytest -v
 ```
 
 Batafsil: [`telegram_userbot/bot.py`](telegram_userbot/bot.py) faylidagi izohlar.

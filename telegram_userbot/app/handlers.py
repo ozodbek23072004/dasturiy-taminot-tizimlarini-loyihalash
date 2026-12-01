@@ -10,7 +10,6 @@ from __future__ import annotations
 import asyncio
 import random
 import time
-from collections import defaultdict
 from datetime import datetime, timezone
 
 from telethon import TelegramClient, events
@@ -18,7 +17,9 @@ from telethon.errors import RPCError
 
 from app.config import DEBOUNCE, MAX_INPUT_CHARS, MAX_RPH, MAX_RPM, AI_MODEL, log
 from app.container import Container
-from app.domain.messages import ChatMessage
+from app.domain.messages import MAX_TEXT_LENGTH, ChatMessage
+from app.domain.users import UserProfile
+from app.usecases.debounce import DebounceBuffer
 
 
 def _age_seconds(event_date: datetime | None) -> float:
@@ -30,25 +31,43 @@ def _age_seconds(event_date: datetime | None) -> float:
     return (datetime.now(timezone.utc) - event_date).total_seconds()
 
 
-def _to_message(event: events.NewMessage.Event, sender) -> ChatMessage:
-    """Telethon voqeasini yadro obyektiga aylantiradi."""
+def _profile(event: events.NewMessage.Event, sender) -> UserProfile:
+    """Telethon `User` obyektidan yadro profilini yasaydi."""
+    return UserProfile(
+        user_id=event.sender_id,
+        name=(getattr(sender, "first_name", "") or "").strip(),
+        language="uz",
+        is_contact=bool(getattr(sender, "contact", False)),
+        is_bot=bool(getattr(sender, "bot", False)),
+    )
+
+
+def _to_message(event: events.NewMessage.Event, profile: UserProfile) -> ChatMessage | None:
+    """Telethon voqeasini yadro obyektiga aylantiradi.
+
+    Matn bo'lmasa (stiker, rasm, ovoz) `None` qaytadi — ChatMessage esa
+    bo'sh matnni qabul qilmaydi.
+    """
+    text = (event.raw_text or "").strip()
+    if not text:
+        return None
+
     return ChatMessage(
         chat_id=event.chat_id,
         sender_id=event.sender_id,
-        text=(event.raw_text or "").strip(),
+        text=text,
         message_id=event.id,
         is_private=bool(event.is_private),
         is_incoming=bool(event.message.out is False),
-        is_bot=bool(getattr(sender, "bot", False)),
-        is_contact=bool(getattr(sender, "contact", False)),
+        is_bot=profile.is_bot,
+        is_contact=profile.is_contact,
         age_seconds=_age_seconds(getattr(event, "date", None)),
     )
 
 
 def register(client: TelegramClient, container: Container) -> None:
     """Handlerlarni mijozga ulaydi."""
-    pending: dict[int, list[str]] = defaultdict(list)
-    last_msg: dict[int, int] = {}
+    buffer = DebounceBuffer()
 
     @client.on(events.NewMessage(incoming=True))
     async def on_private(event: events.NewMessage.Event) -> None:
@@ -60,27 +79,30 @@ def register(client: TelegramClient, container: Container) -> None:
         if sender is None:
             return
 
-        message = _to_message(event, sender)
+        profile = _profile(event, sender)
+        message = _to_message(event, profile)
+        if message is None:
+            return
+
         if not container.should_reply(message, container.state):
             return
 
         container.stats["received"] += 1
-        last_msg[message.sender_id] = message.message_id
-        pending[message.sender_id].append(message.text[:MAX_INPUT_CHARS])
+        buffer.add(message.truncated(MAX_INPUT_CHARS))
 
         # debounce: foydalanuvchi ketma-ket yozsa, hammasini bitta so'rovga jamlaymiz
         await asyncio.sleep(DEBOUNCE + random.uniform(0, 0.6))
-        if last_msg.get(message.sender_id) != message.message_id:
+        if not buffer.is_latest(message.sender_id, message.message_id):
             return
 
-        joined = "\n".join(pending.pop(message.sender_id, []))
+        joined = buffer.pop(message.sender_id)
         if not joined.strip():
             return
 
         batch = ChatMessage(
             chat_id=message.chat_id,
             sender_id=message.sender_id,
-            text=joined,
+            text=joined[:MAX_TEXT_LENGTH],
             message_id=message.message_id,
             is_private=True,
             is_incoming=True,
@@ -112,6 +134,7 @@ def register(client: TelegramClient, container: Container) -> None:
             pass
 
         if command == "clear":
+            buffer.clear(chat_id)
             container.history.clear(chat_id)
             log.info("Xotira tozalandi: %s", chat_id)
             return
