@@ -1,7 +1,16 @@
 """Ishga tushirish nuqtasi.
 
-    python -m app.main --check     # faqat konfiguratsiyani tekshiradi (tarmoqqa chiqmaydi)
+    python -m app.main --check     # qatlamlar va sozlamalarni tekshiradi (tarmoqsiz)
     python -m app.main             # botni ishga tushiradi
+
+Tuzilma (L3 — toza va oltiyoqlama arxitektura):
+
+    app/domain/    — obyektlar va qoidalar (tashqi kutubxonasiz)
+    app/ports/     — interfeyslar: AIProvider, MessageSender, HistoryStore, StateStore
+    app/usecases/  — ssenariylar: ShouldReply, GenerateReply, DeliverReply
+    app/adapters/  — telethon, openai, json, xotira — portlarning bajarilishi
+    app/container.py — barcha qismlarni yig'uvchi composition root
+    app/handlers.py  — Telegram voqealari (driving adapter)
 """
 
 from __future__ import annotations
@@ -10,67 +19,77 @@ import asyncio
 import sqlite3
 import sys
 
+from telethon import TelegramClient
+
 from app.config import (
     AI_KEYS,
     AI_MODEL,
     API_HASH,
     API_ID,
     DEBOUNCE,
+    HISTORY_TTL,
     MAX_RPH,
     MAX_RPM,
     ONLY_CONTACTS,
     SESSION_PATH,
-    STATE_FILE,
     log,
 )
-from app.core import memory
-from app.services import ai
-from app.services.telegram import client, janitor
+from app.container import Container
+from app.handlers import janitor, register
 
-MODULES = [
-    ("app/config.py", "sozlamalar, .env, logging"),
-    ("app/core/limits.py", "anti-ban: daqiqa/soat limiti"),
-    ("app/core/memory.py", "suhbat xotirasi va state.json"),
-    ("app/services/ai.py", "AI provayder, kalitlar rotatsiyasi"),
-    ("app/services/telegram.py", "Telethon mijozi va handlerlar"),
-    ("app/utils/text.py", "javobni bo'laklash"),
+LAYERS = [
+    ("app/domain/", "ChatMessage, BotState, ReplyPlan, RateLimiter, text"),
+    ("app/ports/", "AIProvider, MessageSender, HistoryStore, StateStore"),
+    ("app/usecases/", "ShouldReply, GenerateReply, DeliverReply"),
+    ("app/adapters/", "OpenAIProvider, TelethonSender, MemoryHistory, JsonStateStore"),
+    ("app/container.py", "composition root — obyektlarni yig'adi"),
+    ("app/handlers.py", "Telegram voqealari → ChatMessage"),
     ("app/main.py", "ishga tushirish nuqtasi"),
 ]
 
 
 def print_check() -> int:
-    """`--check` rejimi: tuzilma va sozlamalar holatini ko'rsatadi."""
+    """`--check` rejimi: qatlamlar va sozlamalar holatini ko'rsatadi."""
+    container = Container()                 # Telegram mijozisiz — faqat yadro
     session_exists = SESSION_PATH.with_suffix(".session").exists()
+    session_note = "bor" if session_exists else "yo'q"
 
     rows = [
         ("API_ID", str(API_ID) if API_ID else "— ko'rsatilmagan"),
         ("API_HASH", "•" * 8 + " o'rnatilgan" if API_HASH else "— ko'rsatilmagan"),
-        ("Sessiya fayli", f"{SESSION_PATH.name}.session "
-                          f"({'bor' if session_exists else 'yoq'})"),
-        ("Holat fayli", STATE_FILE.name),
+        ("Sessiya fayli", f"{SESSION_PATH.name}.session ({session_note})"),
         ("AI kalitlar", f"{len(AI_KEYS)} ta"),
         ("Model", AI_MODEL),
         ("Limit", f"{MAX_RPM}/min, {MAX_RPH}/soat"),
         ("Debounce", f"{DEBOUNCE} s"),
+        ("Xotira TTL", f"{HISTORY_TTL // 3600} soat"),
         ("Faqat kontaktlar", "ha" if ONLY_CONTACTS else "yo'q"),
+        ("Global AI", "ON" if container.state.ai_enabled else "OFF"),
     ]
 
-    print("=" * 62)
-    print("  Telegram AI Userbot — konfiguratsiya tekshiruvi")
-    print("=" * 62)
+    print("=" * 64)
+    print("  Telegram AI Userbot — qatlamlar tekshiruvi (L3)")
+    print("=" * 64)
     for label, value in rows:
         print(f"  {label:<17}: {value}")
-    print("-" * 62)
-    print("  Modullar:")
-    for path, purpose in MODULES:
-        print(f"    {path:<24} — {purpose}")
-    print("=" * 62)
+    print("-" * 64)
+    print("  Qatlamlar:")
+    for path, purpose in LAYERS:
+        print(f"    {path:<19} — {purpose}")
+    print("-" * 64)
+    print(f"  AI provayder      : {container.ai.key_count} kalit, "
+          f"{container.ai.model}")
+    print(f"  Rate limiter      : {container.limiter.per_minute}/min, "
+          f"{container.limiter.per_hour}/soat")
+    print(f"  Javob qoidasi     : age ≤ {container.should_reply.policy.max_age_seconds} s, "
+          f"chance {container.should_reply.policy.reply_chance}")
+    print("=" * 64)
 
     if not API_ID or not API_HASH:
         print("  ! API_ID / API_HASH ko'rsatilmagan — bot ishga tushmaydi.")
         return 1
 
-    print("  Tuzilma tayyor. Ishga tushirish: python -m app.main")
+    print("  Bog'lanishlar tayyor. Ishga tushirish: python -m app.main")
     return 0
 
 
@@ -81,7 +100,8 @@ async def main() -> None:
     if not AI_KEYS:
         log.warning("AI_API_KEY yo'q — bot ishlaydi, lekin javob bera olmaydi.")
 
-    memory.load_state()
+    client = TelegramClient(str(SESSION_PATH), API_ID, API_HASH)
+    container = Container(client)
 
     try:
         await client.start()
@@ -92,23 +112,24 @@ async def main() -> None:
         ) from exc
 
     me = await client.get_me()
-    memory.me_name = me.first_name or "Men"
-    memory.system_prompt = ai.build_system_prompt(memory.me_name)
+    container.bind_user(me.first_name or "Men")
 
     log.info("─" * 62)
     log.info("Ulanish OK: %s (@%s) | model: %s", me.first_name, me.username, AI_MODEL)
     log.info("Kalitlar: %d | limit: %d/min, %d/soat | debounce %.1f s",
              len(AI_KEYS), MAX_RPM, MAX_RPH, DEBOUNCE)
     log.info("Global AI: %s | faqat kontaktlar: %s",
-             "ON" if memory.ai_enabled else "OFF", "ha" if ONLY_CONTACTS else "yo'q")
+             "ON" if container.state.ai_enabled else "OFF",
+             "ha" if ONLY_CONTACTS else "yo'q")
     log.info("Buyruqlar: .ai on | .ai off | .ai on here | .ai off here | .ai status | .clear")
     log.info("─" * 62)
 
-    asyncio.create_task(janitor())
+    register(client, container)
+    asyncio.create_task(janitor(container))
     try:
         await client.run_until_disconnected()
     finally:
-        memory.save_state()
+        container.save_state()
         await client.disconnect()
         log.info("To'xtatildi.")
 

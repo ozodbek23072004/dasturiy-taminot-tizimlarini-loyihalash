@@ -1,6 +1,6 @@
-"""Suhbat matnini tayyorlash funksiyalari uchun testlar."""
+"""Matn qoidalari uchun testlar (yadro — tashqi kutubxonasiz)."""
 
-from app.utils.text import split_reply, strip_formatting
+from app.domain.text import split_reply, strip_formatting
 
 
 def test_strip_formatting_removes_bold():

@@ -1,0 +1,62 @@
+"""Portlar — yadro tashqi dunyo bilan faqat shu shartnomalar orqali gaplashadi.
+
+Port — bu interfeys (Protocol). Uni kim bajarishini yadro bilmaydi:
+OpenAI bo'ladimi, soxta provaydermi, farqi yo'q.
+"""
+
+from __future__ import annotations
+
+from typing import Protocol
+
+from app.domain.messages import BotState
+
+
+class AIProvider(Protocol):
+    """Matn generatsiyasi xizmati."""
+
+    async def complete(self, messages: list[dict]) -> str:
+        """Suhbat tarixiga asoslanib javob matnini qaytaradi."""
+        ...
+
+
+class MessageSender(Protocol):
+    """Xabar yuborish xizmati (Telegram, konsol yoki test uchun soxta)."""
+
+    async def typing(self, chat_id: int, seconds: float) -> None:
+        """«yozmoqda...» holatini ko'rsatadi."""
+        ...
+
+    async def send(self, chat_id: int, text: str, reply_to: int | None = None) -> bool:
+        """Xabar yuboradi. Muvaffaqiyatli bo'lsa True."""
+        ...
+
+    async def mark_read(self, chat_id: int) -> None:
+        """Chatdagi xabarlarni o'qilgan deb belgilaydi."""
+        ...
+
+
+class HistoryStore(Protocol):
+    """Suhbat tarixini saqlash."""
+
+    def get(self, user_id: int) -> list[dict]:
+        ...
+
+    def append(self, user_id: int, user_text: str, assistant_text: str) -> None:
+        ...
+
+    def clear(self, chat_id: int) -> None:
+        ...
+
+    def cleanup(self, ttl_seconds: int) -> int:
+        """Muddati o'tgan suhbatlarni tozalaydi, sonini qaytaradi."""
+        ...
+
+
+class StateStore(Protocol):
+    """`.ai on/off` holatini doimiy saqlash."""
+
+    def load(self) -> BotState:
+        ...
+
+    def save(self, state: BotState) -> None:
+        ...

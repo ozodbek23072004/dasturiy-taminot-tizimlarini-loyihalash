@@ -1,19 +1,19 @@
-"""Matn bilan ishlash yordamchilari.
+"""Yadro matn qoidalari.
 
-AI javoblari ko'pincha markdown va ro'yxatlar bilan keladi — odam esa bunday
-yozmaydi. Bu modul matnni "insonlashtiradi" va uni 1-3 ta qisqa xabarga bo'ladi.
+Bu modul ataylab hech qanday tashqi kutubxonaga bog'lanmagan: faqat `re`
+va Python standart kutubxonasi. Shu sababli uni Telegram ham, OpenAI ham
+bo'lmagan muhitda ham sinash mumkin.
 """
 
 from __future__ import annotations
 
 import re
 
-# Gap oxiri belgilaridan keyingi bo'shliq yoki qator ko'chirish — bo'lish nuqtasi
 _SENTENCE_RE = re.compile(r"(?<=[.!?…])\s+|\n+")
 
 
 def strip_formatting(text: str) -> str:
-    """AI'ga xos markdown belgilarini olib tashlaydi."""
+    """AI'ga xos markdown belgilarini olib tashlaydi — odam bunday yozmaydi."""
     text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
     text = re.sub(r"(?<!\w)__(.+?)__(?!\w)", r"\1", text)
     text = re.sub(r"`([^`]+)`", r"\1", text)
@@ -25,12 +25,7 @@ def strip_formatting(text: str) -> str:
 
 
 def split_reply(text: str, max_parts: int = 3, soft_limit: int = 160) -> list[str]:
-    """Uzun javobni insondek 1-3 ta qisqa xabarga bo'ladi.
-
-    Mantiq: matn gaplarga bo'linadi, gaplar `soft_limit` belgigacha
-    birlashtiriladi, oxirida `max_parts` dan oshgan qismi bitta xabarga
-    jamlanadi.
-    """
+    """Uzun javobni insondek 1-3 ta qisqa xabarga bo'ladi."""
     text = strip_formatting(text)
     if not text:
         return []
