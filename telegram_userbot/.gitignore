@@ -4,5 +4,6 @@
 __pycache__/
 .venv/
 state.json
+history.json
 bot.log
 bot.log.*

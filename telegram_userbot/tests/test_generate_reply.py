@@ -8,6 +8,7 @@ Aynan shu — oltiyoqlama arxitekturaning amaliy foydasi.
 import pytest
 
 from app.domain.messages import ChatMessage
+from app.domain.splitting import SmartSplit
 from app.domain.rate_limit import RateLimiter
 from app.usecases.deliver_reply import DeliverReply
 from app.usecases.generate_reply import GenerateReply
@@ -73,7 +74,7 @@ def make_generate(answer: str, history: FakeHistory | None = None) -> GenerateRe
         ai=FakeAI(answer),
         history=history or FakeHistory(),
         system_prompt="Sen oddiy odamsan.",
-        soft_limit=60,
+        splitter=SmartSplit(soft_limit=60),
         cps_min=10.0,
         cps_max=10.0,
     )

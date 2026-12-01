@@ -3,13 +3,14 @@
     python -m app.main --check     # qatlamlar va sozlamalarni tekshiradi (tarmoqsiz)
     python -m app.main             # botni ishga tushiradi
 
-Tuzilma (L3 — toza va oltiyoqlama arxitektura):
+Tuzilma (L3–L5 — toza arxitektura + DI va andozalar):
 
-    app/domain/    — obyektlar va qoidalar (tashqi kutubxonasiz)
+    app/domain/    — obyektlar, qoidalar, bo'laklash andozalari (Strategiya)
     app/ports/     — interfeyslar: AIProvider, MessageSender, HistoryStore, StateStore
     app/usecases/  — ssenariylar: ShouldReply, GenerateReply, DeliverReply
     app/adapters/  — telethon, openai, json, xotira — portlarning bajarilishi
-    app/container.py — barcha qismlarni yig'uvchi composition root
+    app/factories.py — qaysi bajarilishni yasash (Factory) va registrlar
+    app/container.py — bog'liqliklarni yig'uvchi composition root (DI)
     app/handlers.py  — Telegram voqealari (driving adapter)
 """
 
@@ -21,28 +22,17 @@ import sys
 
 from telethon import TelegramClient
 
-from app.config import (
-    AI_KEYS,
-    AI_MODEL,
-    API_HASH,
-    API_ID,
-    DEBOUNCE,
-    HISTORY_TTL,
-    MAX_RPH,
-    MAX_RPM,
-    ONLY_CONTACTS,
-    SESSION_PATH,
-    log,
-)
+from app.config import SESSION_PATH, get_settings, log
 from app.container import Container
 from app.handlers import janitor, register
 
 LAYERS = [
-    ("app/domain/", "ChatMessage, BotState, ReplyPlan, RateLimiter, text"),
+    ("app/domain/", "ChatMessage, UserProfile, ReplyPlan, splitting (Strategy)"),
     ("app/ports/", "AIProvider, MessageSender, HistoryStore, StateStore"),
-    ("app/usecases/", "ShouldReply, GenerateReply, DeliverReply"),
-    ("app/adapters/", "OpenAIProvider, TelethonSender, MemoryHistory, JsonStateStore"),
-    ("app/container.py", "composition root — obyektlarni yig'adi"),
+    ("app/usecases/", "ShouldReply, GenerateReply, DeliverReply, DebounceBuffer"),
+    ("app/adapters/", "OpenAIProvider, DemoAI, TelethonSender, Memory/JsonHistory"),
+    ("app/factories.py", "Factory — provayder, tarix va bo'laklashni tanlaydi"),
+    ("app/container.py", "composition root — bog'liqliklarni uzatadi (DI)"),
     ("app/handlers.py", "Telegram voqealari → ChatMessage"),
     ("app/main.py", "ishga tushirish nuqtasi"),
 ]
@@ -50,42 +40,49 @@ LAYERS = [
 
 def print_check() -> int:
     """`--check` rejimi: qatlamlar va sozlamalar holatini ko'rsatadi."""
+    settings = get_settings()
     container = Container()                 # Telegram mijozisiz — faqat yadro
     session_exists = SESSION_PATH.with_suffix(".session").exists()
     session_note = "bor" if session_exists else "yo'q"
 
     rows = [
-        ("API_ID", str(API_ID) if API_ID else "— ko'rsatilmagan"),
-        ("API_HASH", "•" * 8 + " o'rnatilgan" if API_HASH else "— ko'rsatilmagan"),
+        ("API_ID", str(settings.api_id) if settings.api_id else "— ko'rsatilmagan"),
+        ("API_HASH", "•" * 8 + " o'rnatilgan" if settings.api_hash else "— ko'rsatilmagan"),
         ("Sessiya fayli", f"{SESSION_PATH.name}.session ({session_note})"),
-        ("AI kalitlar", f"{len(AI_KEYS)} ta"),
-        ("Model", AI_MODEL),
-        ("Limit", f"{MAX_RPM}/min, {MAX_RPH}/soat"),
-        ("Debounce", f"{DEBOUNCE} s"),
-        ("Xotira TTL", f"{HISTORY_TTL // 3600} soat"),
-        ("Faqat kontaktlar", "ha" if ONLY_CONTACTS else "yo'q"),
+        ("AI kalitlar", f"{len(settings.ai_keys)} ta"),
+        ("Model", settings.ai_model),
+        ("Limit", f"{settings.max_rpm}/min, {settings.max_rph}/soat"),
+        ("Debounce", f"{settings.debounce} s"),
+        ("Xotira TTL", f"{settings.history_ttl // 3600} soat"),
+        ("Faqat kontaktlar", "ha" if settings.only_contacts else "yo'q"),
         ("Global AI", "ON" if container.state.ai_enabled else "OFF"),
     ]
 
     print("=" * 64)
-    print("  Telegram AI Userbot — qatlamlar tekshiruvi (L3)")
+    print("  Telegram AI Userbot — qatlamlar tekshiruvi (L5)")
     print("=" * 64)
     for label, value in rows:
         print(f"  {label:<17}: {value}")
     print("-" * 64)
+    print("  Bog'liqliklar (DI):")
+    print(f"    AI provayder      : {settings.ai_provider} → "
+          f"{type(container.ai).__name__}")
+    print(f"    Tarix             : {settings.history_backend} → "
+          f"{type(container.history).__name__}")
+    print(f"    Bo'laklash        : {settings.split_strategy} → "
+          f"{type(container.splitter).__name__}")
+    print(f"    Limit             : {container.limiter.per_minute}/min, "
+          f"{container.limiter.per_hour}/soat")
+    print(f"    Javob qoidasi     : age ≤ "
+          f"{container.should_reply.policy.max_age_seconds} s, "
+          f"chance {container.should_reply.policy.reply_chance}")
+    print("-" * 64)
     print("  Qatlamlar:")
     for path, purpose in LAYERS:
         print(f"    {path:<19} — {purpose}")
-    print("-" * 64)
-    print(f"  AI provayder      : {container.ai.key_count} kalit, "
-          f"{container.ai.model}")
-    print(f"  Rate limiter      : {container.limiter.per_minute}/min, "
-          f"{container.limiter.per_hour}/soat")
-    print(f"  Javob qoidasi     : age ≤ {container.should_reply.policy.max_age_seconds} s, "
-          f"chance {container.should_reply.policy.reply_chance}")
     print("=" * 64)
 
-    if not API_ID or not API_HASH:
+    if not settings.api_id or not settings.api_hash:
         print("  ! API_ID / API_HASH ko'rsatilmagan — bot ishga tushmaydi.")
         return 1
 
@@ -95,13 +92,14 @@ def print_check() -> int:
 
 async def main() -> None:
     """Telegram'ga ulanadi va uzilishgacha ishlaydi."""
-    if not API_ID or not API_HASH:
+    settings = get_settings()
+    if not settings.api_id or not settings.api_hash:
         raise SystemExit("API_ID / API_HASH .env faylda ko'rsatilmagan.")
-    if not AI_KEYS:
+    if not settings.ai_keys:
         log.warning("AI_API_KEY yo'q — bot ishlaydi, lekin javob bera olmaydi.")
 
-    client = TelegramClient(str(SESSION_PATH), API_ID, API_HASH)
-    container = Container(client)
+    client = TelegramClient(str(SESSION_PATH), settings.api_id, settings.api_hash)
+    container = Container(client, settings)
 
     try:
         await client.start()
@@ -115,12 +113,14 @@ async def main() -> None:
     container.bind_user(me.first_name or "Men")
 
     log.info("─" * 62)
-    log.info("Ulanish OK: %s (@%s) | model: %s", me.first_name, me.username, AI_MODEL)
+    log.info("Ulanish OK: %s (@%s) | model: %s",
+             me.first_name, me.username, settings.ai_model)
     log.info("Kalitlar: %d | limit: %d/min, %d/soat | debounce %.1f s",
-             len(AI_KEYS), MAX_RPM, MAX_RPH, DEBOUNCE)
+             len(settings.ai_keys), settings.max_rpm, settings.max_rph,
+             settings.debounce)
     log.info("Global AI: %s | faqat kontaktlar: %s",
              "ON" if container.state.ai_enabled else "OFF",
-             "ha" if ONLY_CONTACTS else "yo'q")
+             "ha" if settings.only_contacts else "yo'q")
     log.info("Buyruqlar: .ai on | .ai off | .ai on here | .ai off here | .ai status | .clear")
     log.info("─" * 62)
 

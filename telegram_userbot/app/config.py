@@ -1,14 +1,20 @@
-"""Loyiha konfiguratsiyasi.
+"""Loyiha konfiguratsiyasi — Singleton andozasi.
 
-Barcha sozlamalar `.env` faylidan o'qiladi. Kod ichida "sehrli raqamlar"
-qoldirmaslik uchun har bir qiymat shu faylda bir marta aniqlanadi.
-Boshqa modullar faqat shu yerdan import qiladi.
+`.env` bir marta o'qiladi va o'zgarmas `Settings` obyektiga yig'iladi.
+`get_settings()` keshlangan: dastur davomida bitta nusxa ishlatiladi.
+Testda esa `Settings(...)` ni qo'lda yasab berish mumkin — shu sababli
+global holatga bog'lanib qolmaymiz.
+
+Faqat shu fayl `os.environ` ni o'qiydi; qolgan modullar qiymatlarni
+`Settings` dan oladi.
 """
 
 from __future__ import annotations
 
 import logging
 import os
+from dataclasses import dataclass
+from functools import lru_cache
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
@@ -20,6 +26,7 @@ load_dotenv(BASE_DIR / ".env")
 
 SESSION_PATH = BASE_DIR / "userbot_session"
 STATE_FILE = BASE_DIR / "state.json"
+HISTORY_FILE = BASE_DIR / "history.json"
 LOG_FILE = BASE_DIR / "bot.log"
 
 
@@ -45,33 +52,89 @@ def env_bool(key: str, default: bool = False) -> bool:
     return value in {"1", "true", "yes", "on"}
 
 
-# ── Telegram ─────────────────────────────────────────────────────────────────
-API_ID = env_int("API_ID", 0)
-API_HASH = os.getenv("API_HASH", "").strip()
-TELEGRAM_SERVICE = 777000                    # Telegram tizim xabarlari
-IGNORED_IDS = {
-    int(x) for x in os.getenv("IGNORED_IDS", "").replace(" ", "").split(",") if x
-}
+def env_list(key: str) -> tuple[str, ...]:
+    return tuple(x.strip() for x in os.getenv(key, "").split(",") if x.strip())
 
-# ── AI provayder ─────────────────────────────────────────────────────────────
-AI_KEYS = [k.strip() for k in os.getenv("AI_API_KEY", "").split(",") if k.strip()]
-AI_BASE_URL = os.getenv("AI_BASE_URL", "https://api.openai.com/v1").strip()
-AI_MODEL = os.getenv("AI_MODEL", "gpt-4o-mini").strip()
-AI_TIMEOUT = env_float("AI_TIMEOUT", 45.0)
 
-# ── Xulq-atvor ───────────────────────────────────────────────────────────────
-ONLY_CONTACTS = env_bool("ONLY_CONTACTS", False)
-MAX_INPUT_CHARS = env_int("MAX_INPUT_CHARS", 1200)
-HISTORY_SIZE = env_int("HISTORY_SIZE", 12)
-HISTORY_TTL = env_int("HISTORY_TTL", 6 * 3600)      # 6 soat
-MAX_MSG_AGE = env_int("MAX_MSG_AGE", 300)           # eski xabarlarga javob bermaymiz
-TYPING_CPS_MIN = env_float("TYPING_CPS_MIN", 11.0)
-TYPING_CPS_MAX = env_float("TYPING_CPS_MAX", 20.0)
-MAX_RPM = env_int("MAX_RPM", 6)                     # daqiqada javob
-MAX_RPH = env_int("MAX_RPH", 60)                    # soatda javob
-REPLY_CHANCE = env_float("REPLY_CHANCE", 1.0)       # 1.0 = hammasiga javob
-DEBOUNCE = env_float("DEBOUNCE", 1.5)
-TZ_NAME = os.getenv("TZ_NAME", "Asia/Tashkent").strip()
+# ── Sozlamalar ───────────────────────────────────────────────────────────────
+@dataclass(frozen=True)
+class Settings:
+    """Dasturning barcha sozlamalari — bitta o'zgarmas obyektda."""
+
+    # Telegram
+    api_id: int = 0
+    api_hash: str = ""
+    telegram_service: int = 777000
+    ignored_ids: frozenset[int] = frozenset()
+
+    # AI provayder
+    ai_provider: str = "openai"                 # "openai" yoki "demo"
+    ai_keys: tuple[str, ...] = ()
+    ai_base_url: str = "https://api.openai.com/v1"
+    ai_model: str = "gpt-4o-mini"
+    ai_timeout: float = 45.0
+
+    # Xulq-atvor
+    only_contacts: bool = False
+    max_input_chars: int = 1200
+    history_size: int = 12
+    history_ttl: int = 6 * 3600
+    history_backend: str = "memory"             # "memory" yoki "json"
+    max_msg_age: int = 300
+    typing_cps_min: float = 11.0
+    typing_cps_max: float = 20.0
+    max_rpm: int = 6
+    max_rph: int = 60
+    reply_chance: float = 1.0
+    debounce: float = 1.5
+    tz_name: str = "Asia/Tashkent"
+
+    # Javobni bo'laklash andozasi: "whole", "smart" yoki "paragraph"
+    split_strategy: str = "smart"
+    reply_max_parts: int = 3
+    reply_soft_limit: int = 160
+
+    @classmethod
+    def from_env(cls) -> "Settings":
+        """`.env` dagi qiymatlardan sozlamalar yasaydi."""
+        return cls(
+            api_id=env_int("API_ID", 0),
+            api_hash=os.getenv("API_HASH", "").strip(),
+            telegram_service=env_int("TELEGRAM_SERVICE", 777000),
+            ignored_ids=frozenset(
+                int(x) for x in env_list("IGNORED_IDS") if x.lstrip("-").isdigit()
+            ),
+            ai_provider=os.getenv("AI_PROVIDER", "openai").strip().lower(),
+            ai_keys=env_list("AI_API_KEY"),
+            ai_base_url=os.getenv("AI_BASE_URL", "https://api.openai.com/v1").strip(),
+            ai_model=os.getenv("AI_MODEL", "gpt-4o-mini").strip(),
+            ai_timeout=env_float("AI_TIMEOUT", 45.0),
+            only_contacts=env_bool("ONLY_CONTACTS", False),
+            max_input_chars=env_int("MAX_INPUT_CHARS", 1200),
+            history_size=env_int("HISTORY_SIZE", 12),
+            history_ttl=env_int("HISTORY_TTL", 6 * 3600),
+            history_backend=os.getenv("HISTORY_BACKEND", "memory").strip().lower(),
+            max_msg_age=env_int("MAX_MSG_AGE", 300),
+            typing_cps_min=env_float("TYPING_CPS_MIN", 11.0),
+            typing_cps_max=env_float("TYPING_CPS_MAX", 20.0),
+            max_rpm=env_int("MAX_RPM", 6),
+            max_rph=env_int("MAX_RPH", 60),
+            reply_chance=env_float("REPLY_CHANCE", 1.0),
+            debounce=env_float("DEBOUNCE", 1.5),
+            tz_name=os.getenv("TZ_NAME", "Asia/Tashkent").strip(),
+            split_strategy=os.getenv("SPLIT_STRATEGY", "smart").strip().lower(),
+            reply_max_parts=env_int("REPLY_MAX_PARTS", 3),
+            reply_soft_limit=env_int("REPLY_SOFT_LIMIT", 160),
+        )
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    """Sozlamalarning yagona nusxasi (Singleton).
+
+    `lru_cache` tufayli `.env` faqat birinchi chaqiruvda o'qiladi.
+    """
+    return Settings.from_env()
 
 
 # ── Logging: konsol + aylanuvchi fayl ────────────────────────────────────────

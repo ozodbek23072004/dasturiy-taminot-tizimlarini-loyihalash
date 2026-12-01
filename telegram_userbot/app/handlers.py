@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from telethon import TelegramClient, events
 from telethon.errors import RPCError
 
-from app.config import DEBOUNCE, MAX_INPUT_CHARS, MAX_RPH, MAX_RPM, AI_MODEL, log
+from app.config import log
 from app.container import Container
 from app.domain.messages import MAX_TEXT_LENGTH, ChatMessage
 from app.domain.users import UserProfile
@@ -88,10 +88,10 @@ def register(client: TelegramClient, container: Container) -> None:
             return
 
         container.stats["received"] += 1
-        buffer.add(message.truncated(MAX_INPUT_CHARS))
+        buffer.add(message.truncated(container.settings.max_input_chars))
 
         # debounce: foydalanuvchi ketma-ket yozsa, hammasini bitta so'rovga jamlaymiz
-        await asyncio.sleep(DEBOUNCE + random.uniform(0, 0.6))
+        await asyncio.sleep(container.settings.debounce + random.uniform(0, 0.6))
         if not buffer.is_latest(message.sender_id, message.message_id):
             return
 
@@ -150,7 +150,10 @@ def register(client: TelegramClient, container: Container) -> None:
                 "uptime %s min | qabul %s, javob %s, xato %s",
                 "ON" if container.state.ai_enabled else "OFF",
                 "OFF" if chat_id in container.state.chat_off else "ON",
-                AI_MODEL, MAX_RPM, MAX_RPH, uptime // 60,
+                container.settings.ai_model,
+                container.settings.max_rpm,
+                container.settings.max_rph,
+                uptime // 60,
                 container.stats["received"],
                 container.stats["answered"],
                 container.stats["errors"],

@@ -11,7 +11,7 @@ import random
 
 from app.domain.messages import ChatMessage
 from app.domain.reply import ReplyPlan
-from app.domain.text import split_reply
+from app.domain.splitting import SmartSplit, SplitStrategy
 from app.ports import AIProvider, HistoryStore
 
 
@@ -23,8 +23,7 @@ class GenerateReply:
         ai: AIProvider,
         history: HistoryStore,
         system_prompt: str,
-        max_parts: int = 3,
-        soft_limit: int = 160,
+        splitter: SplitStrategy | None = None,
         cps_min: float = 11.0,
         cps_max: float = 20.0,
         max_typing: float = 7.5,
@@ -32,8 +31,7 @@ class GenerateReply:
         self.ai = ai
         self.history = history
         self.system_prompt = system_prompt
-        self.max_parts = max_parts
-        self.soft_limit = soft_limit
+        self.splitter = splitter or SmartSplit()
         self.cps_min = cps_min
         self.cps_max = cps_max
         self.max_typing = max_typing
@@ -60,7 +58,7 @@ class GenerateReply:
         if not raw:
             return ReplyPlan()
 
-        parts = split_reply(raw, max_parts=self.max_parts, soft_limit=self.soft_limit)
+        parts = self.splitter.split(raw)
         if not parts:
             return ReplyPlan()
 

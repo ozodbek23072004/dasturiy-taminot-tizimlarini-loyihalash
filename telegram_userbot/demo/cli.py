@@ -1,11 +1,11 @@
 """Konsol interfeysi — Telegram'siz sinash uchun.
 
-    python -m demo.cli              # .env dagi AI kalitlari bilan
+    python -m demo.cli              # .env dagi AI provayderi bilan
     python -m demo.cli --offline    # soxta AI (tarmoqsiz)
 
 Interfeys faqat kiritish-chiqarish bilan shug'ullanadi: matnni oladi,
-`ChatMessage` yasaydi va use case'larni chaqiradi. Mantiqning katta qismi
-yadroda bo'lgani uchun bu fayl qisqa bo'lib qolgan.
+`ChatMessage` yasaydi va use case'larni chaqiradi. Obyektlar esa
+`app.factories` orqali yasaladi — xuddi botdagi kabi.
 
 Buyruqlar: /help, /state, /limit, /clear, /exit
 """
@@ -16,44 +16,18 @@ import argparse
 import asyncio
 import logging
 import sys
+from dataclasses import replace
 
-from app.adapters.memory_history import MemoryHistory
-from app.adapters.openai_provider import OpenAIProvider, build_system_prompt
-from app.config import (
-    AI_BASE_URL,
-    AI_KEYS,
-    AI_MODEL,
-    AI_TIMEOUT,
-    MAX_RPM,
-    TZ_NAME,
-    TYPING_CPS_MAX,
-    TYPING_CPS_MIN,
-)
+from app.adapters.openai_provider import build_system_prompt
+from app.config import get_settings
 from app.domain.errors import DomainError
 from app.domain.messages import ChatMessage
-from app.domain.rate_limit import RateLimiter
+from app.factories import build_history, build_limiter, build_splitter, create_ai
 from app.usecases.deliver_reply import DeliverReply
 from app.usecases.generate_reply import GenerateReply
 
 DEMO_RPM = 3            # demoda limit kichik — tez ko'rish uchun
 DEMO_RPH = 10
-
-ANSWERS = [
-    ("salom", "Salom! Ishlar joyida, o'zing-chi?"),
-    ("dars", "Darslar yaxshi o'tdi, keyin kutubxonaga bordim."),
-    ("reja", "Hozircha aniq reja yo'q, kechqurun o'ylayman."),
-]
-
-
-class DemoAI:
-    """AIProvider portining tarmoqsiz bajarilishi."""
-
-    async def complete(self, messages: list[dict]) -> str:
-        question = messages[-1]["content"].lower()
-        for keyword, answer in ANSWERS:
-            if keyword in question:
-                return answer
-        return "Tushunarli. Hozir band edim, keyinroq batafsil yozaman."
 
 
 class ConsoleSender:
@@ -70,12 +44,6 @@ class ConsoleSender:
         pass
 
 
-def make_ai(offline: bool):
-    if offline or not AI_KEYS:
-        return DemoAI()
-    return OpenAIProvider(AI_KEYS, AI_MODEL, AI_BASE_URL, AI_TIMEOUT)
-
-
 async def main() -> None:
     parser = argparse.ArgumentParser(description="Userbot yadrosi uchun konsol demo")
     parser.add_argument("--offline", action="store_true", help="tarmoqsiz soxta AI")
@@ -84,15 +52,20 @@ async def main() -> None:
     sys.stdout.reconfigure(line_buffering=True)
     logging.getLogger("userbot").setLevel(logging.WARNING)
 
-    ai = make_ai(args.offline)
-    history = MemoryHistory(size=12)
-    limiter = RateLimiter(per_minute=DEMO_RPM, per_hour=DEMO_RPH)
+    # sozlamalarni o'zgartirish uchun `.env` ga tegish shart emas
+    settings = replace(get_settings(), max_rpm=DEMO_RPM, max_rph=DEMO_RPH)
+    provider = "demo" if args.offline else settings.ai_provider
+
+    ai = create_ai(provider, settings)
+    history = build_history(settings)
+    limiter = build_limiter(settings)
     generate = GenerateReply(
         ai=ai,
         history=history,
-        system_prompt=build_system_prompt("Ozodbek", TZ_NAME),
-        cps_min=TYPING_CPS_MIN,
-        cps_max=TYPING_CPS_MAX,
+        system_prompt=build_system_prompt("Ozodbek", settings.tz_name),
+        splitter=build_splitter(settings),
+        cps_min=settings.typing_cps_min,
+        cps_max=settings.typing_cps_max,
     )
     deliver = DeliverReply(
         sender=ConsoleSender(),
@@ -103,11 +76,12 @@ async def main() -> None:
         reply_to_chance=0,
     )
 
-    mode = "soxta AI (tarmoqsiz)" if isinstance(ai, DemoAI) else AI_MODEL
     print("=" * 56)
     print("  Userbot yadrosi — konsol demo")
     print("=" * 56)
-    print(f"  AI            : {mode}")
+    print(f"  AI            : {provider} → {type(ai).__name__}")
+    print(f"  Tarix         : {type(history).__name__}")
+    print(f"  Bo'laklash    : {type(generate.splitter).__name__}")
     print(f"  Limit         : {DEMO_RPM}/min, {DEMO_RPH}/soat")
     print("  Buyruqlar     : /help /state /limit /clear /exit")
     print("=" * 56)

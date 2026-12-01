@@ -12,14 +12,17 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 ├── laboratoriya_ishlari/      # laboratoriya hisobotlari (docx)
 │   ├── Laboratoriya_ishi_1.docx
 │   ├── Laboratoriya_ishi_2.docx
-│   └── Laboratoriya_ishi_3.docx
+│   ├── Laboratoriya_ishi_3.docx
+│   └── Laboratoriya_ishi_4.docx
 └── telegram_userbot/          # amaliy loyiha (Telethon + OpenAI)
     ├── app/
-    │   ├── domain/            # obyektlar va qoidalar (tashqi kutubxonasiz)
+    │   ├── domain/            # obyektlar, qoidalar, splitting (Strategy)
     │   ├── ports/             # interfeyslar: AIProvider, MessageSender, ...
     │   ├── usecases/          # ShouldReply, GenerateReply, DeliverReply, Debounce
-    │   ├── adapters/          # Telethon, OpenAI, JSON, xotira
-    │   ├── container.py       # composition root
+    │   ├── adapters/          # Telethon, OpenAI, DemoAI, Memory/JsonHistory
+    │   ├── config.py          # Settings — Singleton
+    │   ├── factories.py       # Factory: provayder, tarix, bo'laklash
+    │   ├── container.py       # composition root (DI)
     │   ├── handlers.py        # Telegram voqealari
     │   └── main.py
     ├── demo/                  # konsol interfeys va obyektlar ko'rgazmasi
@@ -84,9 +87,11 @@ python bot.py             # birinchi ishga tushishda telefon raqami + kod so'ray
 Yadro Telegram'ni bilmagani uchun uni konsoldan ham ishlatish mumkin:
 
 ```bash
-python -m app.main --check      # qatlamlar va sozlamalar tekshiruvi
+python -m app.main --check      # qatlamlar va DI holati
 python -m demo.inspect_domain   # obyektlar jadvali va validatsiya namunalari
 python -m demo.cli --offline    # savol-javob (soxta AI, tarmoqsiz)
+SPLIT_STRATEGY=whole python -m demo.cli --offline   # javob bitta xabar bo'lib ketadi
+HISTORY_BACKEND=json python -m demo.cli --offline   # tarix history.json ga yoziladi
 pip install -r requirements-dev.txt && pytest -v
 ```
 
