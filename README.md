@@ -1,4 +1,4 @@
-# Dasturiy ta'minot tizimlarini loyihalash (DTL)
+# Dasturiy ta'minot tizimlarini loyihalash
 
 Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy loyiha — **Telegram AI Userbot**.
 
