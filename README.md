@@ -7,6 +7,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 ```text
 .
 ├── README.md                  # ushbu fayl
+├── REJA_L1_L5.md              # L1–L5 uchun batafsil ish rejasi (skrinshot joylari bilan)
 ├── Pasted image.png           # laboratoriya mashg'ulotlari jadvali (L1–L15)
 ├── laboratoriya_ishlari/      # laboratoriya hisobotlari (docx)
 │   ├── Laboratoriya_ishi_1_Git_GitHub.docx
@@ -26,7 +27,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 
 ## Laboratoriya ishlari
 
-Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, har biri 2 soat. `laboratoriya_ishlari/` papkasida hozircha L1–L8 hisobotlari mavjud:
+Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, har biri 2 soat. `laboratoriya_ishlari/` papkasida hozircha L1–L8 hisobotlari mavjud. L1–L5 bo'yicha qadam-baqadam reja va skrinshot joylari [`REJA_L1_L5.md`](REJA_L1_L5.md) faylida:
 
 | L | Mavzu | Hisobot |
 |---|---|---|

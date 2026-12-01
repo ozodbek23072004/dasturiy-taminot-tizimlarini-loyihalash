@@ -30,3 +30,7 @@ bot.log.*
 .vscode/
 *.swp
 .DS_Store
+
+# ── Vaqtinchalik (lock) fayllar ──────────────────────────────────────────────
+.~*
+~$*
