@@ -75,4 +75,20 @@ python bot.py             # birinchi ishga tushishda telefon raqami + kod so'ray
 
 Batafsil: [`telegram_userbot/bot.py`](telegram_userbot/bot.py) faylidagi izohlar.
 
+## Skrinshotlar
+
+Hisobotlar uchun skrinshotlar quyidagi tartibda nomlanadi, shunda ularni Word hujjatiga
+qo'yishda adashtirmaysiz:
+
+```text
+L1_01_git_version.png
+L1_02_git_log.png
+L2_01_loyiha_tuzilmasi.png
+...
+```
+
+Har bir skrinshotda faqat natija emas, terilgan buyruqning o'zi ham ko'rinishi kerak.
+Maxfiy ma'lumotlar (`.env`, API kalit, telefon raqam, sessiya fayli) skrinshotga
+tushmasligi lozim.
+
 > ⚠️ Shaxsiy akkauntni avtomatlashtirish Telegram qoidalariga zid bo'lishi mumkin — ommaviy xabar yuborish uchun ishlatmang.
