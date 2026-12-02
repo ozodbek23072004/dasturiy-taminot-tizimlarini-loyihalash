@@ -11,10 +11,11 @@ import asyncio
 import random
 
 from app.config import log
+from app.domain.events import ReplyDelivered, ReplySkipped
 from app.domain.messages import ChatMessage
 from app.domain.rate_limit import RateLimiter
 from app.domain.reply import ReplyPlan
-from app.ports import HistoryStore, MessageSender
+from app.ports import EventBus, HistoryStore, MessageSender
 
 
 class DeliverReply:
@@ -28,6 +29,7 @@ class DeliverReply:
         gap_min: float = 0.4,
         gap_max: float = 1.3,
         reply_to_chance: float = 0.25,
+        bus: EventBus | None = None,
     ) -> None:
         self.sender = sender
         self.history = history
@@ -35,6 +37,12 @@ class DeliverReply:
         self.gap_min = gap_min
         self.gap_max = gap_max
         self.reply_to_chance = reply_to_chance
+        self.bus = bus
+
+    async def _publish(self, event) -> None:
+        """Hodisani e'lon qiladi (shina berilmagan bo'lsa — jim o'tadi)."""
+        if self.bus is not None:
+            await self.bus.publish(event)
 
     async def __call__(self, message: ChatMessage, plan: ReplyPlan) -> bool:
         if plan.is_empty:
@@ -45,6 +53,9 @@ class DeliverReply:
                 "Rate limit (%s/min, %s/soat) — javob o'tkazib yuborildi",
                 self.limiter.per_minute,
                 self.limiter.per_hour,
+            )
+            await self._publish(
+                ReplySkipped(chat_id=message.chat_id, reason="limit")
             )
             return False
 
@@ -77,5 +88,16 @@ class DeliverReply:
                 message.sender_id,
                 plan.part_count,
                 plan.total_chars,
+            )
+            await self._publish(
+                ReplyDelivered(
+                    chat_id=message.chat_id,
+                    parts=plan.part_count,
+                    chars=plan.total_chars,
+                )
+            )
+        else:
+            await self._publish(
+                ReplySkipped(chat_id=message.chat_id, reason="yuborilmadi")
             )
         return sent

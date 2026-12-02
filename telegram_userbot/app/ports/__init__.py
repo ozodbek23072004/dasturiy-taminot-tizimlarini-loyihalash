@@ -6,9 +6,13 @@ OpenAI bo'ladimi, soxta provaydermi, farqi yo'q.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from typing import Protocol
 
+from app.domain.events import Event
 from app.domain.messages import BotState
+
+EventHandler = Callable[[Event], Awaitable[None] | None]
 
 
 class AIProvider(Protocol):
@@ -68,4 +72,16 @@ class StateStore(Protocol):
 
     def save(self, state: BotState) -> None:
         """Holatni saqlaydi."""
+        ...
+
+
+class EventBus(Protocol):
+    """Hodisalarni e'lon qilish va tinglash (publish/subscribe)."""
+
+    def subscribe(self, event_type: type[Event], handler: EventHandler) -> None:
+        """Ishlovchini hodisa turiga obuna qiladi."""
+        ...
+
+    async def publish(self, event: Event) -> int:
+        """Hodisani barcha obunachilarga yetkazadi, sonini qaytaradi."""
         ...

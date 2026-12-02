@@ -17,7 +17,9 @@ from collections import defaultdict
 
 from app.adapters.openai_provider import build_system_prompt
 from app.config import Settings, get_settings, log
+from app.domain.events import Event
 from app.domain.messages import BotState
+from app.events import AsyncEventBus, LogListener, StatsListener
 from app.factories import (
     build_ai,
     build_history,
@@ -49,6 +51,13 @@ class Container:
         self.sender = sender if sender is not None else build_sender(client)
         self.splitter = build_splitter(self.settings)
 
+        # ── hodisalar shinasi: ishlovchilar shu yerda ro'yxatga olinadi ──────
+        self.events = AsyncEventBus()
+        self.event_log = LogListener()
+        self.event_stats = StatsListener()
+        self.events.subscribe(Event, self.event_log)
+        self.events.subscribe(Event, self.event_stats)
+
         # ── holat ───────────────────────────────────────────────────────────
         self.state: BotState = self.state_store.load()
         self.started_at = time.time()
@@ -73,6 +82,7 @@ class Container:
             splitter=self.splitter,
             cps_min=self.settings.typing_cps_min,
             cps_max=self.settings.typing_cps_max,
+            bus=self.events,
         )
         self.deliver = DeliverReply(
             sender=self.sender,
@@ -81,6 +91,7 @@ class Container:
             gap_min=self.settings.deliver_gap_min,
             gap_max=self.settings.deliver_gap_max,
             reply_to_chance=self.settings.reply_to_chance,
+            bus=self.events,
         )
 
         self.history_ttl = self.settings.history_ttl

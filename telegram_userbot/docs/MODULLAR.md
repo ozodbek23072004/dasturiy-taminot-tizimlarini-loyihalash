@@ -275,6 +275,25 @@ Predmet sohasi xatolari.
 | `EmptyMessageError` | Xabar matni bo'sh — stiker, rasm yoki bo'sh satr. |
 | `MessageTooLongError` | Xabar ruxsat etilgan uzunlikdan oshib ketdi. |
 
+## `app/domain/events.py`
+
+Domen hodisalari — tizimda sodir bo'lgan faktlar.
+
+| Sinf | Vazifasi |
+|---|---|
+| `Event` | Barcha hodisalarning asosi: qachon sodir bo'lgani. |
+| `MessageReceived` | Xabar qabul qilindi va javobga loyiq deb topildi. |
+| `ReplyGenerated` | AI javobi tayyorlandi va bo'laklarga ajratildi. |
+| `ReplyDelivered` | Javob yuborildi va tarixga yozildi. |
+| `ReplySkipped` | Javob yuborilmadi — sababi bilan. |
+| `HistoryCleared` | Chat suhbat xotirasi tozalandi. |
+
+**`Event` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `name()` | Hodisa nomi — sinf nomi bilan bir xil. |
+
 ## `app/domain/messages.py`
 
 Predmet sohasining obyektlari.
@@ -400,6 +419,49 @@ Foydalanuvchi profili — suhbatdosh haqidagi minimal ma'lumot.
 | `display_name()` | Ism bo'lmasa — neytral nom. |
 | `is_known()` | Kontaktlar ro'yxatidagi tanish odam. |
 
+## `app/events/__init__.py`
+
+Hodisalar moduli — shina va tayyor ishlovchilar.
+
+## `app/events/bus.py`
+
+Hodisalar shinasi — bitta jarayon ichidagi publish/subscribe.
+
+| Sinf | Vazifasi |
+|---|---|
+| `AsyncEventBus` | `EventBus` portining xotiradagi bajarilishi. |
+
+**`AsyncEventBus` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `subscribe()` | Ishlovchini hodisa turiga obuna qiladi. |
+| `subscribers()` | Obunachilar soni (tur bo'yicha yoki jami). |
+| `publish()` | Hodisani barcha mos ishlovchilarga yetkazadi. |
+
+## `app/events/listeners.py`
+
+Tayyor ishlovchilar — jurnal, statistika va yig'ish.
+
+| Sinf | Vazifasi |
+|---|---|
+| `LogListener` | Har bir hodisani jurnalga yozadi va nomlarini eslab qoladi. |
+| `StatsListener` | Hodisalar bo'yicha hisoblagich — monitoring uchun asos. |
+| `CollectListener` | Hodisalarni ro'yxatga yig'adi — test va demolarda qulay. |
+
+**`StatsListener` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `total()` | Jami qabul qilingan hodisalar soni. |
+| `snapshot()` | Hisoblagichlarning nusxasi (tartiblangan). |
+
+**`CollectListener` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `names()` | Yig'ilgan hodisalar nomlari. |
+
 ## `app/factories.py`
 
 Obyekt yasash — Factory andozasi.
@@ -443,6 +505,7 @@ Portlar — yadro tashqi dunyo bilan faqat shu shartnomalar orqali gaplashadi.
 | `MessageSender` | Xabar yuborish xizmati (Telegram, konsol yoki test uchun soxta). |
 | `HistoryStore` | Suhbat tarixini saqlash. |
 | `StateStore` | `.ai on/off` holatini doimiy saqlash. |
+| `EventBus` | Hodisalarni e'lon qilish va tinglash (publish/subscribe). |
 
 **`AIProvider` metodlari**
 
@@ -474,6 +537,13 @@ Portlar — yadro tashqi dunyo bilan faqat shu shartnomalar orqali gaplashadi.
 |---|---|
 | `load()` | Saqlangan holatni o'qiydi. |
 | `save()` | Holatni saqlaydi. |
+
+**`EventBus` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `subscribe()` | Ishlovchini hodisa turiga obuna qiladi. |
+| `publish()` | Hodisani barcha obunachilarga yetkazadi, sonini qaytaradi. |
 
 ## `app/usecases/__init__.py`
 

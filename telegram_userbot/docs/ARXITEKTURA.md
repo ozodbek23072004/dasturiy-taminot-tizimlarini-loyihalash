@@ -12,6 +12,7 @@ tashqi dunyoni bilmaydi, tashqi dunyo esa yadroga portlar orqali ulanadi.
 | `app/usecases/` | ssenariylar | `domain`, `ports` |
 | `app/adapters/` | portlarning bajarilishi | `ports` |
 | `app/db/` | SQLite ulanishi va migratsiyalar | stdlib |
+| `app/events/` | hodisalar shinasi va tayyor ishlovchilar | `ports`, `domain` |
 | `app/api/` | REST interfeysi | `usecases` |
 | `app/factories.py` | obyekt yasash (Factory) | `adapters` |
 | `app/container.py` | composition root | hammasi |
@@ -34,6 +35,7 @@ sinash mumkin.
 | `HistoryStore` | `MemoryHistory` | tez, lekin qayta ishga tushganda yo'qoladi |
 | `HistoryStore` | `JsonHistory` | `history.json` faylida saqlanadi |
 | `HistoryStore` | `SqliteHistory` | `userbot.db`, tranzaksiya bilan |
+| `EventBus` | `AsyncEventBus` | bitta jarayon ichida publish/subscribe |
 | `StateStore` | `JsonStateStore` | `.ai on/off` holati `state.json` da |
 
 Bitta portning bir nechta bajarilishi bo'lishi — almashtirishning kaliti.
@@ -68,6 +70,20 @@ REST API ham xuddi shu zanjirni chaqiradi: farqi faqat kirish nuqtasida
 | REST API | `app/api/routes.py` | `OutboxSender` |
 
 Uchalasi ham `Container` orqali yig'iladi va bir xil use case'larni chaqiradi.
+
+## Hodisalar
+
+Use case'lar ishni bajarib, faktni hodisa sifatida e'lon qiladi; kim
+tinglashi ular uchun muhim emas.
+
+```text
+handlers.py    ──► MessageReceived ─┐
+GenerateReply  ──► ReplyGenerated  ├──► AsyncEventBus ──► LogListener
+DeliverReply   ──► ReplyDelivered  ┘                   └► StatsListener
+```
+
+Bitta ishlovchi xato bersa, qolganlari hodisani baribir oladi. Batafsil:
+[`HODISALAR.md`](HODISALAR.md).
 
 ## Hujjatlar qanday yasaladi
 

@@ -17,6 +17,7 @@ from telethon.errors import RPCError
 
 from app.config import log
 from app.container import Container
+from app.domain.events import HistoryCleared, MessageReceived
 from app.domain.messages import MAX_TEXT_LENGTH, ChatMessage
 from app.domain.users import UserProfile
 from app.usecases.debounce import DebounceBuffer
@@ -88,6 +89,13 @@ def register(client: TelegramClient, container: Container) -> None:
             return
 
         container.stats["received"] += 1
+        await container.events.publish(
+            MessageReceived(
+                chat_id=message.chat_id,
+                sender_id=message.sender_id,
+                text_length=len(message.text),
+            )
+        )
         buffer.add(message.truncated(container.settings.max_input_chars))
 
         # debounce: foydalanuvchi ketma-ket yozsa, hammasini bitta so'rovga jamlaymiz
@@ -136,6 +144,7 @@ def register(client: TelegramClient, container: Container) -> None:
         if command == "clear":
             buffer.clear(chat_id)
             container.history.clear(chat_id)
+            await container.events.publish(HistoryCleared(chat_id=chat_id))
             log.info("Xotira tozalandi: %s", chat_id)
             return
 

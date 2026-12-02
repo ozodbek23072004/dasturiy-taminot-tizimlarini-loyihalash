@@ -28,9 +28,11 @@ from app.handlers import janitor, register
 
 LAYERS = [
     ("app/domain/", "ChatMessage, UserProfile, ReplyPlan, splitting (Strategy)"),
-    ("app/ports/", "AIProvider, MessageSender, HistoryStore, StateStore"),
+    ("app/ports/", "AIProvider, MessageSender, HistoryStore, StateStore, EventBus"),
     ("app/usecases/", "ShouldReply, GenerateReply, DeliverReply, DebounceBuffer"),
-    ("app/adapters/", "OpenAIProvider, DemoAI, TelethonSender, Memory/JsonHistory"),
+    ("app/adapters/", "OpenAIProvider, DemoAI, TelethonSender, Memory/Json/SqliteHistory"),
+    ("app/db/", "connect/migrate — SQLite sxemasi va tranzaksiyalar"),
+    ("app/events/", "AsyncEventBus, LogListener, StatsListener"),
     ("app/factories.py", "Factory — provayder, tarix va bo'laklashni tanlaydi"),
     ("app/container.py", "composition root — bog'liqliklarni uzatadi (DI)"),
     ("app/handlers.py", "Telegram voqealari → ChatMessage"),

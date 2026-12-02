@@ -24,6 +24,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
     │   ├── adapters/          # Telethon, OpenAI, DemoAI, Memory/JsonHistory
     │   ├── api/               # REST API: FastAPI, Swagger, /health /chats
     │   ├── db/                # SQLite ulanishi va sxema migratsiyalari
+    │   ├── events/            # hodisalar shinasi va ishlovchilar
     │   ├── config.py          # Settings — Singleton
     │   ├── factories.py       # Factory: provayder, tarix, bo'laklash
     │   ├── container.py       # composition root (DI)
@@ -53,7 +54,7 @@ Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, h
 | L6 | REST tamoyillari asosida amaliy dasturlash interfeysini ishlab chiqish | ✅ |
 | L7 | Dasturiy xizmatlar interfeyslarini tavsiflash va texnik hujjatlar | ✅ |
 | L8 | Ma'lumotlar bazasi bilan ishlash, migratsiya va tranzaksiyalar | ✅ |
-| L9 | Hodisaga asoslangan modul va xabar almashinuv mexanizmi | ⬜ |
+| L9 | Hodisaga asoslangan modul va xabar almashinuv mexanizmi | ✅ |
 | L10 | Konteynerlashtirish asosida loyihalash muhitini shakllantirish | ⬜ |
 | L11 | Tizimni birlik va integratsion sinovlardan o'tkazish | ⬜ |
 | L12 | Uzluksiz integratsiyalash va avtomatlashtirilgan sinov jarayoni | ⬜ |
@@ -132,6 +133,7 @@ Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
 | [`API.md`](telegram_userbot/docs/API.md) | REST yo'llari va modellari | OpenAPI sxemasi |
 | [`MODULLAR.md`](telegram_userbot/docs/MODULLAR.md) | modul, sinf va funksiyalar | docstring'lar |
 | [`BAZA.md`](telegram_userbot/docs/BAZA.md) | sxema, migratsiya, tranzaksiya | qo'lda |
+| [`HODISALAR.md`](telegram_userbot/docs/HODISALAR.md) | hodisa turlari, shina, ishlovchilar | qo'lda |
 | [`openapi.json`](telegram_userbot/docs/openapi.json) | mashina o'qiydigan shartnoma | OpenAPI sxemasi |
 
 Yasaladigan hujjatlar qo'lda tahrirlanmaydi:

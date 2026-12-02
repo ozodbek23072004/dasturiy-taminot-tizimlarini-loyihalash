@@ -21,7 +21,15 @@ from scripts.gen_docs import (
     openapi_schema,
 )
 
-REQUIRED_DOCS = ("API.md", "MODULLAR.md", "ARXITEKTURA.md", "QOLLANMA.md", "openapi.json")
+REQUIRED_DOCS = (
+    "API.md",
+    "MODULLAR.md",
+    "ARXITEKTURA.md",
+    "QOLLANMA.md",
+    "BAZA.md",
+    "HODISALAR.md",
+    "openapi.json",
+)
 
 
 def public_definitions():
@@ -98,7 +106,7 @@ def test_module_reference_lists_every_module():
         assert f"## `{rel}`" in modules_md, f"{rel} ro'yxatda yo'q"
 
 
-@pytest.mark.parametrize("name", REQUIRED_DOCS[:4])
+@pytest.mark.parametrize("name", REQUIRED_DOCS[:6])
 def test_markdown_links_resolve(name):
     """Hujjat ichidagi nisbiy havolalar mavjud faylga ishora qiladi."""
     text = (DOCS_DIR / name).read_text(encoding="utf-8")
