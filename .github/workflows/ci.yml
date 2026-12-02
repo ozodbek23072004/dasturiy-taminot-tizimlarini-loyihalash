@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tekshiruv:
+    name: Sinov va tekshiruv
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+
+    steps:
+      - name: Kodni olish
+        uses: actions/checkout@v4
+
+      - name: Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            telegram_userbot/requirements.txt
+            telegram_userbot/requirements-dev.txt
+
+      - name: Kutubxonalarni o'rnatish
+        working-directory: telegram_userbot
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Sinovlar va qamrov
+        working-directory: telegram_userbot
+        run: python scripts/test_report.py --check
+
+      - name: Hujjatlar koddan orqada emasmi
+        working-directory: telegram_userbot
+        run: python scripts/gen_docs.py --check
+
+      - name: Konteyner konfiguratsiyasi
+        working-directory: telegram_userbot
+        run: python scripts/check_docker.py

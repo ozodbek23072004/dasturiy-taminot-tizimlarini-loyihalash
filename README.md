@@ -1,5 +1,7 @@
 # Dasturiy ta'minot tizimlarini loyihalash
 
+[![CI](https://github.com/ozodbek23072004/dasturiy-taminot-tizimlarini-loyihalash/actions/workflows/ci.yml/badge.svg)](https://github.com/ozodbek23072004/dasturiy-taminot-tizimlarini-loyihalash/actions/workflows/ci.yml)
+
 Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy loyiha — **Telegram AI Userbot**.
 
 ## Papka tuzilmasi
@@ -7,6 +9,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 ```text
 .
 ├── README.md                  # ushbu fayl
+├── .github/workflows/ci.yml   # uzluksiz integratsiya
 ├── REJA_L1_L5.md              # L1–L5 uchun batafsil ish rejasi (skrinshot joylari bilan)
 ├── Pasted image.png           # laboratoriya mashg'ulotlari jadvali (L1–L15)
 ├── laboratoriya_ishlari/      # laboratoriya hisobotlari (docx)
@@ -65,7 +68,7 @@ Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, h
 | L9 | Hodisaga asoslangan modul va xabar almashinuv mexanizmi | ✅ |
 | L10 | Konteynerlashtirish asosida loyihalash muhitini shakllantirish | ✅ |
 | L11 | Tizimni birlik va integratsion sinovlardan o'tkazish | ✅ |
-| L12 | Uzluksiz integratsiyalash va avtomatlashtirilgan sinov jarayoni | ⬜ |
+| L12 | Uzluksiz integratsiyalash va avtomatlashtirilgan sinov jarayoni | ✅ |
 | L13 | Foydalanuvchini autentifikatsiyalash va vakolatlarni boshqarish | ⬜ |
 | L14 | Jurnal yuritish, ko'rsatkichlarni yig'ish va monitoring | ⬜ |
 | L15 | Kompleks integratsiyalash, sinovdan o'tkazish va natijalar tahlili | ⬜ |
@@ -120,6 +123,7 @@ pytest -q                        # hammasi
 pytest -q -m unit                # faqat birlik
 pytest -q -m integration         # faqat integratsiya
 python scripts/test_report.py --check   # CI uchun qisqa hisobot
+python scripts/ci.py                     # CI qadamlarini lokal takrorlash
 ```
 
 **REST API**
@@ -165,6 +169,7 @@ Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
 | [`HODISALAR.md`](telegram_userbot/docs/HODISALAR.md) | hodisa turlari, shina, ishlovchilar | qo'lda |
 | [`KONTEYNER.md`](telegram_userbot/docs/KONTEYNER.md) | obraz, compose, volume, healthcheck | qo'lda |
 | [`SINOVLAR.md`](telegram_userbot/docs/SINOVLAR.md) | birlik/integratsion testlar, qamrov | qo'lda |
+| [`CI.md`](telegram_userbot/docs/CI.md) | workflow, qadamlar, lokal tekshiruv | qo'lda |
 | [`openapi.json`](telegram_userbot/docs/openapi.json) | mashina o'qiydigan shartnoma | OpenAPI sxemasi |
 
 Yasaladigan hujjatlar qo'lda tahrirlanmaydi:
