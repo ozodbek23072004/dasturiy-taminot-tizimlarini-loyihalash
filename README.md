@@ -41,6 +41,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
     ├── Dockerfile           # ikki bosqichli obraz
     ├── docker-compose.yml   # api + bot xizmatlari
     ├── .dockerignore
+    ├── pytest.ini           # test markerlari (unit / integration)
     ├── bot.py
     ├── requirements.txt
     ├── .env.example
@@ -63,7 +64,7 @@ Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, h
 | L8 | Ma'lumotlar bazasi bilan ishlash, migratsiya va tranzaksiyalar | ✅ |
 | L9 | Hodisaga asoslangan modul va xabar almashinuv mexanizmi | ✅ |
 | L10 | Konteynerlashtirish asosida loyihalash muhitini shakllantirish | ✅ |
-| L11 | Tizimni birlik va integratsion sinovlardan o'tkazish | ⬜ |
+| L11 | Tizimni birlik va integratsion sinovlardan o'tkazish | ✅ |
 | L12 | Uzluksiz integratsiyalash va avtomatlashtirilgan sinov jarayoni | ⬜ |
 | L13 | Foydalanuvchini autentifikatsiyalash va vakolatlarni boshqarish | ⬜ |
 | L14 | Jurnal yuritish, ko'rsatkichlarni yig'ish va monitoring | ⬜ |
@@ -109,6 +110,18 @@ HISTORY_BACKEND=sqlite python -m demo.cli --offline # tarix userbot.db ga yozila
 pip install -r requirements-dev.txt && pytest -v
 ```
 
+**Sinovlar**
+
+Birlik va integratsion testlar birgalikda ishlaydi, report esa qamrovni ham
+ko'rsatadi:
+
+```bash
+pytest -q                        # hammasi
+pytest -q -m unit                # faqat birlik
+pytest -q -m integration         # faqat integratsiya
+python scripts/test_report.py --check   # CI uchun qisqa hisobot
+```
+
 **REST API**
 
 Yadro ustida HTTP interfeysi ham bor — Swagger hujjati bilan:
@@ -151,6 +164,7 @@ Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
 | [`BAZA.md`](telegram_userbot/docs/BAZA.md) | sxema, migratsiya, tranzaksiya | qo'lda |
 | [`HODISALAR.md`](telegram_userbot/docs/HODISALAR.md) | hodisa turlari, shina, ishlovchilar | qo'lda |
 | [`KONTEYNER.md`](telegram_userbot/docs/KONTEYNER.md) | obraz, compose, volume, healthcheck | qo'lda |
+| [`SINOVLAR.md`](telegram_userbot/docs/SINOVLAR.md) | birlik/integratsion testlar, qamrov | qo'lda |
 | [`openapi.json`](telegram_userbot/docs/openapi.json) | mashina o'qiydigan shartnoma | OpenAPI sxemasi |
 
 Yasaladigan hujjatlar qo'lda tahrirlanmaydi:

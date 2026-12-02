@@ -11,3 +11,9 @@ userbot.db-shm
 bot.log
 bot.log.*
 data/
+
+# sinov qamrovi
+.coverage
+coverage.json
+htmlcov/
+.pytest_cache/

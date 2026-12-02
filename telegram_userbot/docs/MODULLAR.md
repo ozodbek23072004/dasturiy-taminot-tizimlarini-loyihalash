@@ -472,7 +472,7 @@ Obyekt yasash — Factory andozasi.
 | `def build_ai(settings)` | Sozlamaga mos AI provayderini yasaydi. |
 | `def build_history(settings)` | Sozlamaga mos tarix saqlash usulini yasaydi. |
 | `def build_splitter(settings)` | Sozlamaga mos bo'laklash andozasini yasaydi. |
-| `def build_state_store(settings, path)` | Holat saqlash joyini yasaydi. |
+| `def build_state_store(settings, path)` | Holat saqlash joyini yasaydi (path berilmasa — STATE_FILE). |
 | `def build_limiter(settings)` | Sozlamadagi limitlar bilan `RateLimiter` yasaydi. |
 | `def build_sender(client)` | Mijoz berilsa — `TelethonSender`, aks holda `None`. |
 

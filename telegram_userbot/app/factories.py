@@ -77,9 +77,9 @@ def build_splitter(settings: Settings) -> SplitStrategy:
     return _pick(settings.split_strategy, SPLIT_FACTORIES, "bo'laklash usuli")(settings)
 
 
-def build_state_store(settings: Settings, path: Path | str = STATE_FILE) -> StateStore:
-    """Holat saqlash joyini yasaydi."""
-    return JsonStateStore(path)
+def build_state_store(settings: Settings, path: Path | str | None = None) -> StateStore:
+    """Holat saqlash joyini yasaydi (path berilmasa — STATE_FILE)."""
+    return JsonStateStore(path or STATE_FILE)
 
 
 def build_limiter(settings: Settings) -> RateLimiter:
