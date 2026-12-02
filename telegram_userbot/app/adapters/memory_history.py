@@ -25,18 +25,22 @@ class MemoryHistory:
         self._last_activity: Dict[int, float] = {}
 
     def get(self, user_id: int) -> list[dict]:
+        """Chat tarixini qaytaradi (oxirgi `size` ta xabar)."""
         return list(self._history.get(user_id, ()))
 
     def append(self, user_id: int, user_text: str, assistant_text: str) -> None:
+        """Suhbatga savol va javobni qo'shadi."""
         self._history[user_id].append({"role": "user", "content": user_text})
         self._history[user_id].append({"role": "assistant", "content": assistant_text})
         self._last_activity[user_id] = time.time()
 
     def clear(self, chat_id: int) -> None:
+        """Chat tarixini o'chiradi."""
         self._history.pop(chat_id, None)
         self._last_activity.pop(chat_id, None)
 
     def chats(self) -> list[int]:
+        """Tarixi bor chatlar ro'yxati."""
         return sorted(self._history)
 
     def cleanup(self, ttl_seconds: int) -> int:

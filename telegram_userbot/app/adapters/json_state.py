@@ -20,6 +20,7 @@ class JsonStateStore:
         self.path = path
 
     def load(self) -> BotState:
+        """Fayldan holatni o'qiydi; fayl bo'lmasa — boshlang'ich holat."""
         try:
             data = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -35,6 +36,7 @@ class JsonStateStore:
         return state
 
     def save(self, state: BotState) -> None:
+        """Holatni faylga yozadi."""
         try:
             self.path.write_text(
                 json.dumps(

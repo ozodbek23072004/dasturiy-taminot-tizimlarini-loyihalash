@@ -17,6 +17,7 @@ class SplitStrategy(Protocol):
     """Javob matnini xabarlarga bo'lish shartnomasi."""
 
     def split(self, text: str) -> list[str]:
+        """Matnni xabarlarga bo'ladi."""
         ...
 
 
@@ -25,6 +26,7 @@ class WholeReply:
     """Qisqa javob: har doim bitta xabar bo'lib ketadi."""
 
     def split(self, text: str) -> list[str]:
+        """Matnni bitta bo'lak qilib qaytaradi."""
         text = strip_formatting(text)
         return [text] if text else []
 
@@ -37,6 +39,7 @@ class SmartSplit:
     soft_limit: int = 160
 
     def split(self, text: str) -> list[str]:
+        """Gaplar bo'yicha, ko'pi bilan `max_parts` bo'lak."""
         return split_reply(text, max_parts=self.max_parts, soft_limit=self.soft_limit)
 
 
@@ -48,6 +51,7 @@ class ParagraphSplit:
     soft_limit: int = 220
 
     def split(self, text: str) -> list[str]:
+        """Avval paragraflar, keyin gaplar bo'yicha bo'ladi."""
         text = strip_formatting(text)
         if not text:
             return []

@@ -39,12 +39,15 @@ class HistoryStore(Protocol):
     """Suhbat tarixini saqlash."""
 
     def get(self, user_id: int) -> list[dict]:
+        """Chat tarixini qaytaradi."""
         ...
 
     def append(self, user_id: int, user_text: str, assistant_text: str) -> None:
+        """Suhbatga savol va javobni qo'shadi."""
         ...
 
     def clear(self, chat_id: int) -> None:
+        """Chat tarixini o'chiradi."""
         ...
 
     def chats(self) -> list[int]:
@@ -60,7 +63,9 @@ class StateStore(Protocol):
     """`.ai on/off` holatini doimiy saqlash."""
 
     def load(self) -> BotState:
+        """Saqlangan holatni o'qiydi."""
         ...
 
     def save(self, state: BotState) -> None:
+        """Holatni saqlaydi."""
         ...

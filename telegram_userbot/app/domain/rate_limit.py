@@ -59,6 +59,7 @@ class RateLimiter:
         self._times.append(time.monotonic())
 
     def counts(self) -> tuple[int, int]:
+        """Joriy daqiqa va soatdagi javoblar soni."""
         now = time.monotonic()
         self._trim(now)
         return (
@@ -73,4 +74,5 @@ class RateLimiter:
         return RateState(minute_count=minute, hour_count=hour, window_start=window_start)
 
     def reset(self) -> None:
+        """Hisoblagichlarni nolga qaytaradi."""
         self._times.clear()

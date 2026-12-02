@@ -40,6 +40,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     def root() -> RedirectResponse:
+        """Bosh sahifani Swagger hujjatiga yo'naltiradi."""
         return RedirectResponse("/docs")
 
     return app

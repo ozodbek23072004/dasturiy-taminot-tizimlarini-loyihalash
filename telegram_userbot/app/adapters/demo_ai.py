@@ -21,6 +21,7 @@ class DemoAI:
         self.answers = answers
 
     async def complete(self, messages: list[dict]) -> str:
+        """Kalit so'z bo'yicha tayyor javob qaytaradi."""
         question = (messages[-1]["content"] or "").lower()
         for keyword, answer in self.answers:
             if keyword in question:

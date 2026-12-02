@@ -135,6 +135,7 @@ async def main() -> None:
 
 
 def run() -> None:
+    """Buyruq qatorini o'qib, `--check` yoki botni ishga tushiradi."""
     if "--check" in sys.argv:
         raise SystemExit(print_check())
     try:

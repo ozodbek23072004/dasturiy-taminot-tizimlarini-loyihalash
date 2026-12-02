@@ -96,4 +96,5 @@ class Container:
         self.generate.system_prompt = build_system_prompt(name, self.settings.tz_name)
 
     def save_state(self) -> None:
+        """Holatni doimiy saqlash joyiga yozadi."""
         self.state_store.save(self.state)

@@ -14,6 +14,7 @@ from app.config import get_settings
 
 
 def main() -> None:
+    """Serverni ishga tushiradi."""
     settings = get_settings()
 
     port = settings.api_port

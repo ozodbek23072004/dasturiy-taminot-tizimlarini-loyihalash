@@ -1,0 +1,457 @@
+{
+  "components": {
+    "schemas": {
+      "ChatMessages": {
+        "description": "Chat tarixi.",
+        "properties": {
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "integer"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/MessageOut"
+            },
+            "title": "Messages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chat_id",
+          "messages"
+        ],
+        "title": "ChatMessages",
+        "type": "object"
+      },
+      "ChatSummary": {
+        "description": "Chat haqida qisqa ma'lumot.",
+        "properties": {
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "integer"
+          },
+          "message_count": {
+            "title": "Message Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "chat_id",
+          "message_count"
+        ],
+        "title": "ChatSummary",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthOut": {
+        "description": "Xizmat holati.",
+        "properties": {
+          "ai_enabled": {
+            "title": "Ai Enabled",
+            "type": "boolean"
+          },
+          "ai_provider": {
+            "title": "Ai Provider",
+            "type": "string"
+          },
+          "history_backend": {
+            "title": "History Backend",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "replies_sent": {
+            "title": "Replies Sent",
+            "type": "integer"
+          },
+          "split_strategy": {
+            "title": "Split Strategy",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "uptime_seconds": {
+            "title": "Uptime Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "uptime_seconds",
+          "ai_enabled",
+          "ai_provider",
+          "model",
+          "history_backend",
+          "split_strategy",
+          "replies_sent"
+        ],
+        "title": "HealthOut",
+        "type": "object"
+      },
+      "MessageIn": {
+        "description": "Yangi xabar (savol) yuborish uchun so'rov.",
+        "properties": {
+          "message_id": {
+            "default": 0,
+            "description": "Xabar raqami",
+            "minimum": 0.0,
+            "title": "Message Id",
+            "type": "integer"
+          },
+          "sender_id": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yuboruvchi ID (berilmasa chat_id olinadi)",
+            "title": "Sender Id"
+          },
+          "text": {
+            "description": "Xabar matni",
+            "examples": [
+              "Bugun darslar qanday o'tdi?"
+            ],
+            "maxLength": 4096,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "MessageIn",
+        "type": "object"
+      },
+      "MessageOut": {
+        "description": "Tarixdagi bitta xabar.",
+        "properties": {
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "MessageOut",
+        "type": "object"
+      },
+      "ReplyOut": {
+        "description": "AI javobi va uning bo'laklari.",
+        "properties": {
+          "chat_id": {
+            "title": "Chat Id",
+            "type": "integer"
+          },
+          "parts": {
+            "description": "Xabar bo'lib yuborilgan qismlar",
+            "items": {
+              "type": "string"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
+          "raw": {
+            "description": "AI qaytargan to'liq matn",
+            "title": "Raw",
+            "type": "string"
+          },
+          "sent": {
+            "description": "Javob yuborildimi (limit tugamagan bo'lsa)",
+            "title": "Sent",
+            "type": "boolean"
+          },
+          "typing_seconds": {
+            "description": "Har bo'lak uchun yozish vaqti",
+            "items": {
+              "type": "number"
+            },
+            "title": "Typing Seconds",
+            "type": "array"
+          }
+        },
+        "required": [
+          "chat_id",
+          "parts",
+          "raw",
+          "sent",
+          "typing_seconds"
+        ],
+        "title": "ReplyOut",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Userbot yadrosi ustidagi HTTP interfeys. Xabarlar shu yerda qabul qilinadi, AI javobi tayyorlanadi va chat tarixi qaytariladi.",
+    "title": "Telegram AI Userbot — REST API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/chats": {
+      "get": {
+        "description": "Tarixi bor chatlar va ulardagi xabarlar soni.",
+        "operationId": "list_chats_chats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChatSummary"
+                  },
+                  "title": "Response List Chats Chats Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Chatlar ro'yxati",
+        "tags": [
+          "chats"
+        ]
+      }
+    },
+    "/chats/{chat_id}": {
+      "delete": {
+        "description": "Shu chatning suhbat tarixini o'chiradi.",
+        "operationId": "clear_chat_chats__chat_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Chat tarixini tozalash",
+        "tags": [
+          "chats"
+        ]
+      }
+    },
+    "/chats/{chat_id}/messages": {
+      "get": {
+        "description": "Shu chat uchun saqlangan oxirgi xabarlar.",
+        "operationId": "chat_messages_chats__chat_id__messages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatMessages"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Chat topilmadi"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Chat tarixi",
+        "tags": [
+          "chats"
+        ]
+      },
+      "post": {
+        "description": "Xabarni qabul qiladi, AI javobini tayyorlaydi va bo'laklab yuboradi.",
+        "operationId": "create_message_chats__chat_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_id",
+            "required": true,
+            "schema": {
+              "title": "Chat Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReplyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "description": "Xabar qoidasi buzildi"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "429": {
+            "description": "Limit tugadi"
+          }
+        },
+        "summary": "Xabar yuborish va AI javobini olish",
+        "tags": [
+          "chats"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Bot ishlayaptimi, qaysi provayder va model bilan.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Xizmat holati",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Xizmat holati",
+      "name": "health"
+    },
+    {
+      "description": "Chatlar va xabarlar",
+      "name": "chats"
+    }
+  ]
+}

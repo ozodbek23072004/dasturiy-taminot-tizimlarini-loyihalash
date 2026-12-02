@@ -29,7 +29,8 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
     │   ├── handlers.py        # Telegram voqealari
     │   └── main.py
     ├── demo/                  # konsol interfeys va obyektlar ko'rgazmasi
-    ├── scripts/               # yordamchi skriptlar
+    ├── docs/                  # texnik hujjatlar (API, arxitektura, qo'llanma)
+    ├── scripts/               # demo va hujjat generatori
     ├── tests/                 # pytest testlari
     ├── bot.py
     ├── requirements.txt
@@ -117,6 +118,26 @@ python scripts/demo_api.py paths        # OpenAPI yo'llari jadvali
 | GET | `/chats/{chat_id}/messages` | chat tarixi |
 | POST | `/chats/{chat_id}/messages` | xabar yuborish va AI javobi |
 | DELETE | `/chats/{chat_id}` | tarixni tozalash |
+
+## Hujjatlar
+
+Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
+
+| Fayl | Mazmuni | Manba |
+|---|---|---|
+| [`ARXITEKTURA.md`](telegram_userbot/docs/ARXITEKTURA.md) | qatlamlar, portlar, oqim | qo'lda |
+| [`QOLLANMA.md`](telegram_userbot/docs/QOLLANMA.md) | o'rnatish, buyruqlar, muammolar | qo'lda |
+| [`API.md`](telegram_userbot/docs/API.md) | REST yo'llari va modellari | OpenAPI sxemasi |
+| [`MODULLAR.md`](telegram_userbot/docs/MODULLAR.md) | modul, sinf va funksiyalar | docstring'lar |
+| [`openapi.json`](telegram_userbot/docs/openapi.json) | mashina o'qiydigan shartnoma | OpenAPI sxemasi |
+
+Yasaladigan hujjatlar qo'lda tahrirlanmaydi:
+
+```bash
+cd telegram_userbot
+python scripts/gen_docs.py           # docs/ ni yangilaydi
+python scripts/gen_docs.py --check   # koddan orqada qolganmi (CI uchun)
+```
 
 Batafsil: [`telegram_userbot/bot.py`](telegram_userbot/bot.py) faylidagi izohlar.
 

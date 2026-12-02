@@ -60,12 +60,14 @@ class JsonHistory:
 
     # ── port metodlari ───────────────────────────────────────────────────────
     def get(self, user_id: int) -> list[dict]:
+        """Chat tarixini qaytaradi (oxirgi `size` ta xabar)."""
         chat = self._chats.get(user_id)
         if not chat:
             return []
         return list(chat.get("messages", []))[-self.size:]
 
     def append(self, user_id: int, user_text: str, assistant_text: str) -> None:
+        """Suhbatga savol va javobni qo'shib, faylga yozadi."""
         chat = self._chat(user_id)
         messages = chat.setdefault("messages", [])
         messages.append({"role": "user", "content": user_text})
@@ -75,10 +77,12 @@ class JsonHistory:
         self._save()
 
     def clear(self, chat_id: int) -> None:
+        """Chat tarixini o'chiradi."""
         if self._chats.pop(chat_id, None) is not None:
             self._save()
 
     def chats(self) -> list[int]:
+        """Tarixi bor chatlar ro'yxati."""
         return sorted(self._chats)
 
     def cleanup(self, ttl_seconds: int) -> int:

@@ -46,6 +46,7 @@ class TelethonSender:
         return False
 
     async def mark_read(self, chat_id: int) -> None:
+        """Chatdagi xabarlarni o'qilgan deb belgilaydi."""
         try:
             await self.client.send_read_acknowledge(chat_id)
         except RPCError:

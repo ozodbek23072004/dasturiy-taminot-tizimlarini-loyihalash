@@ -145,6 +145,7 @@ class OpenAIProvider:
 
     @property
     def key_count(self) -> int:
+        """Ishlatilayotgan kalitlar soni."""
         return len(self._clients)
 
 

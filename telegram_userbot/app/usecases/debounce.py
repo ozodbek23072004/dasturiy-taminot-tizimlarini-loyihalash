@@ -43,8 +43,10 @@ class DebounceBuffer:
         return "\n".join(part for part in parts if part.strip())
 
     def pending_count(self, sender_id: int) -> int:
+        """Kutilayotgan chatlar soni."""
         return len(self._pending.get(sender_id, ()))
 
     def clear(self, sender_id: int) -> None:
+        """Buferni tozalaydi."""
         self._pending.pop(sender_id, None)
         self._last_id.pop(sender_id, None)

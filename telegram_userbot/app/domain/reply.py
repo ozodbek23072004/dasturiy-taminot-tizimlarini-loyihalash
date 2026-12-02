@@ -19,18 +19,22 @@ class ReplyPlan:
 
     @property
     def is_empty(self) -> bool:
+        """Rejada yuboriladigan bo'lak yo'qmi."""
         return not self.parts
 
     @property
     def part_count(self) -> int:
+        """Bo'laklar soni."""
         return len(self.parts)
 
     @property
     def total_chars(self) -> int:
+        """Barcha bo'laklardagi belgilar soni."""
         return sum(len(part) for part in self.parts)
 
     @property
     def total_typing_seconds(self) -> float:
+        """«Yozmoqda...» uchun jami vaqt."""
         return sum(self.typing_seconds)
 
     def typing_for(self, index: int) -> float:

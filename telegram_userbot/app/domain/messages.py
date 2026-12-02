@@ -77,12 +77,15 @@ class BotState:
     chat_off: set[int] = field(default_factory=set)
 
     def is_active(self, chat_id: int) -> bool:
+        """Shu chatda AI yoqilganmi."""
         return self.ai_enabled and chat_id not in self.chat_off
 
     def set_enabled(self, value: bool) -> None:
+        """Chat uchun AI'ni yoqadi yoki o'chiradi."""
         self.ai_enabled = value
 
     def toggle_chat(self, chat_id: int, enabled: bool) -> None:
+        """Chat holatini teskarisiga o'giradi."""
         if enabled:
             self.chat_off.discard(chat_id)
         else:

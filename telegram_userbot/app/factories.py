@@ -61,24 +61,30 @@ def create_ai(name: str, settings: Settings) -> AIProvider:
 
 
 def build_ai(settings: Settings) -> AIProvider:
+    """Sozlamaga mos AI provayderini yasaydi."""
     return create_ai(settings.ai_provider, settings)
 
 
 def build_history(settings: Settings) -> HistoryStore:
+    """Sozlamaga mos tarix saqlash usulini yasaydi."""
     return _pick(settings.history_backend, HISTORY_FACTORIES, "tarix backend")(settings)
 
 
 def build_splitter(settings: Settings) -> SplitStrategy:
+    """Sozlamaga mos bo'laklash andozasini yasaydi."""
     return _pick(settings.split_strategy, SPLIT_FACTORIES, "bo'laklash usuli")(settings)
 
 
 def build_state_store(settings: Settings, path: Path | str = STATE_FILE) -> StateStore:
+    """Holat saqlash joyini yasaydi."""
     return JsonStateStore(path)
 
 
 def build_limiter(settings: Settings) -> RateLimiter:
+    """Sozlamadagi limitlar bilan `RateLimiter` yasaydi."""
     return RateLimiter(settings.max_rpm, settings.max_rph)
 
 
 def build_sender(client=None) -> MessageSender | None:
+    """Mijoz berilsa — `TelethonSender`, aks holda `None`."""
     return TelethonSender(client) if client is not None else None

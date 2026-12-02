@@ -32,6 +32,7 @@ LOG_FILE = BASE_DIR / "bot.log"
 
 # ── .env qiymatlarini xavfsiz o'qish ─────────────────────────────────────────
 def env_int(key: str, default: int) -> int:
+    """Butun sonli qiymatni o'qiydi; xato bo'lsa — `default`."""
     try:
         return int(os.getenv(key, "") or default)
     except ValueError:
@@ -39,6 +40,7 @@ def env_int(key: str, default: int) -> int:
 
 
 def env_float(key: str, default: float) -> float:
+    """Haqiqiy sonli qiymatni o'qiydi; xato bo'lsa — `default`."""
     try:
         return float(os.getenv(key, "") or default)
     except ValueError:
@@ -46,6 +48,7 @@ def env_float(key: str, default: float) -> float:
 
 
 def env_bool(key: str, default: bool = False) -> bool:
+    """Mantiqiy qiymatni o'qiydi (`1/true/yes/on`)."""
     value = os.getenv(key, "").strip().lower()
     if not value:
         return default
@@ -53,6 +56,7 @@ def env_bool(key: str, default: bool = False) -> bool:
 
 
 def env_list(key: str) -> tuple[str, ...]:
+    """Vergul bilan ajratilgan ro'yxatni o'qiydi."""
     return tuple(x.strip() for x in os.getenv(key, "").split(",") if x.strip())
 
 
