@@ -5,5 +5,8 @@ __pycache__/
 .venv/
 state.json
 history.json
+userbot.db
+userbot.db-wal
+userbot.db-shm
 bot.log
 bot.log.*

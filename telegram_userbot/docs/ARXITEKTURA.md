@@ -11,6 +11,7 @@ tashqi dunyoni bilmaydi, tashqi dunyo esa yadroga portlar orqali ulanadi.
 | `app/ports/` | interfeyslar | `domain` |
 | `app/usecases/` | ssenariylar | `domain`, `ports` |
 | `app/adapters/` | portlarning bajarilishi | `ports` |
+| `app/db/` | SQLite ulanishi va migratsiyalar | stdlib |
 | `app/api/` | REST interfeysi | `usecases` |
 | `app/factories.py` | obyekt yasash (Factory) | `adapters` |
 | `app/container.py` | composition root | hammasi |
@@ -32,6 +33,7 @@ sinash mumkin.
 | `MessageSender` | `ConsoleSender` | `demo/cli.py` |
 | `HistoryStore` | `MemoryHistory` | tez, lekin qayta ishga tushganda yo'qoladi |
 | `HistoryStore` | `JsonHistory` | `history.json` faylida saqlanadi |
+| `HistoryStore` | `SqliteHistory` | `userbot.db`, tranzaksiya bilan |
 | `StateStore` | `JsonStateStore` | `.ai on/off` holati `state.json` da |
 
 Bitta portning bir nechta bajarilishi bo'lishi — almashtirishning kaliti.

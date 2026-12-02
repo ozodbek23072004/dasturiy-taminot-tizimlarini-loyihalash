@@ -21,8 +21,9 @@ from app.adapters.json_history import JsonHistory
 from app.adapters.json_state import JsonStateStore
 from app.adapters.memory_history import MemoryHistory
 from app.adapters.openai_provider import OpenAIProvider
+from app.adapters.sqlite_history import SqliteHistory
 from app.adapters.telethon_sender import TelethonSender
-from app.config import HISTORY_FILE, STATE_FILE, Settings
+from app.config import DB_FILE, HISTORY_FILE, STATE_FILE, Settings
 from app.domain.rate_limit import RateLimiter
 from app.domain.splitting import ParagraphSplit, SmartSplit, SplitStrategy, WholeReply
 from app.ports import AIProvider, HistoryStore, MessageSender, StateStore
@@ -38,6 +39,7 @@ AI_FACTORIES: dict[str, Callable[[Settings], AIProvider]] = {
 HISTORY_FACTORIES: dict[str, Callable[[Settings], HistoryStore]] = {
     "memory": lambda s: MemoryHistory(s.history_size),
     "json": lambda s: JsonHistory(HISTORY_FILE, s.history_size),
+    "sqlite": lambda s: SqliteHistory(DB_FILE, s.history_size),
 }
 
 SPLIT_FACTORIES: dict[str, Callable[[Settings], SplitStrategy]] = {

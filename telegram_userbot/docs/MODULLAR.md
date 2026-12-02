@@ -114,6 +114,28 @@ Yuborilgan xabarlarni yig'ib boruvchi sender.
 | `mark_read()` | O'qilgan chatni qayd etadi. |
 | `clear()` | To'plangan yozuvlarni tozalaydi. |
 
+## `app/adapters/sqlite_history.py`
+
+Suhbat tarixi adapteri — SQLite bazasida.
+
+| Sinf | Vazifasi |
+|---|---|
+| `SqliteHistory` | Foydalanuvchi → oxirgi xabarlar, SQLite jadvalida. |
+
+**`SqliteHistory` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `transaction()` | Bir nechta amalni bitta tranzaksiyaga yig'adi. |
+| `get()` | Chat tarixini qaytaradi (oxirgi `size` ta xabar). |
+| `append()` | Suhbatga savol va javobni bitta tranzaksiyada qo'shadi. |
+| `clear()` | Chat tarixini o'chiradi (xabarlar CASCADE bilan birga ketadi). |
+| `chats()` | Tarixi bor chatlar ro'yxati. |
+| `cleanup()` | TTL dan eski suhbatlarni o'chiradi, tozalanganlar sonini qaytaradi. |
+| `message_count()` | Chatdagi xabarlar soni (bazadan, oynadan qat'i nazar). |
+| `import_messages()` | Ko'p xabarni bitta tranzaksiyada yozadi (JSON dan ko'chirish uchun). |
+| `close()` | Ulanishni yopadi. |
+
 ## `app/adapters/telethon_sender.py`
 
 Telegram adapteri (Telethon).
@@ -213,6 +235,29 @@ Composition root — barcha qismlarni bir joyda yig'adi.
 |---|---|
 | `bind_user()` | Bot egasining ismi ma'lum bo'lgach tizim ko'rsatmasini tayyorlaydi. |
 | `save_state()` | Holatni doimiy saqlash joyiga yozadi. |
+
+## `app/db/__init__.py`
+
+Ma'lumotlar bazasi qatlami — ulanish va sxema migratsiyalari.
+
+## `app/db/connection.py`
+
+SQLite ulanishi va tranzaksiya boshqaruvi.
+
+| Funksiya | Vazifasi |
+|---|---|
+| `def connect(path)` | Bazaga ulanadi va kerakli PRAGMA'larni qo'llaydi. |
+| `def transaction(conn)` | Bitta tranzaksiya: xato bo'lsa hammasi qaytariladi. |
+
+## `app/db/migrations.py`
+
+Sxema migratsiyalari.
+
+| Funksiya | Vazifasi |
+|---|---|
+| `def schema_version(conn)` | Bazadagi joriy sxema versiyasi. |
+| `def pending(conn)` | Hali bajarilmagan migratsiyalar ro'yxati. |
+| `def migrate(conn)` | Kutilayotgan migratsiyalarni tartib bilan bajaradi. |
 
 ## `app/domain/__init__.py`
 

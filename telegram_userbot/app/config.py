@@ -27,6 +27,7 @@ load_dotenv(BASE_DIR / ".env")
 SESSION_PATH = BASE_DIR / "userbot_session"
 STATE_FILE = BASE_DIR / "state.json"
 HISTORY_FILE = BASE_DIR / "history.json"
+DB_FILE = BASE_DIR / "userbot.db"
 LOG_FILE = BASE_DIR / "bot.log"
 
 
@@ -83,7 +84,7 @@ class Settings:
     max_input_chars: int = 1200
     history_size: int = 12
     history_ttl: int = 6 * 3600
-    history_backend: str = "memory"             # "memory" yoki "json"
+    history_backend: str = "memory"             # memory | json | sqlite
     max_msg_age: int = 300
     typing_cps_min: float = 11.0
     typing_cps_max: float = 20.0

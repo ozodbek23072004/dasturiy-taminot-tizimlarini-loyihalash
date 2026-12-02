@@ -23,6 +23,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
     │   ├── usecases/          # ShouldReply, GenerateReply, DeliverReply, Debounce
     │   ├── adapters/          # Telethon, OpenAI, DemoAI, Memory/JsonHistory
     │   ├── api/               # REST API: FastAPI, Swagger, /health /chats
+    │   ├── db/                # SQLite ulanishi va sxema migratsiyalari
     │   ├── config.py          # Settings — Singleton
     │   ├── factories.py       # Factory: provayder, tarix, bo'laklash
     │   ├── container.py       # composition root (DI)
@@ -96,6 +97,7 @@ python -m demo.inspect_domain   # obyektlar jadvali va validatsiya namunalari
 python -m demo.cli --offline    # savol-javob (soxta AI, tarmoqsiz)
 SPLIT_STRATEGY=whole python -m demo.cli --offline   # javob bitta xabar bo'lib ketadi
 HISTORY_BACKEND=json python -m demo.cli --offline   # tarix history.json ga yoziladi
+HISTORY_BACKEND=sqlite python -m demo.cli --offline # tarix userbot.db ga yoziladi
 pip install -r requirements-dev.txt && pytest -v
 ```
 
@@ -129,6 +131,7 @@ Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
 | [`QOLLANMA.md`](telegram_userbot/docs/QOLLANMA.md) | o'rnatish, buyruqlar, muammolar | qo'lda |
 | [`API.md`](telegram_userbot/docs/API.md) | REST yo'llari va modellari | OpenAPI sxemasi |
 | [`MODULLAR.md`](telegram_userbot/docs/MODULLAR.md) | modul, sinf va funksiyalar | docstring'lar |
+| [`BAZA.md`](telegram_userbot/docs/BAZA.md) | sxema, migratsiya, tranzaksiya | qo'lda |
 | [`openapi.json`](telegram_userbot/docs/openapi.json) | mashina o'qiydigan shartnoma | OpenAPI sxemasi |
 
 Yasaladigan hujjatlar qo'lda tahrirlanmaydi:
