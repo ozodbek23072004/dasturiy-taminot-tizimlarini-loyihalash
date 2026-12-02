@@ -28,6 +28,7 @@ REQUIRED_DOCS = (
     "QOLLANMA.md",
     "BAZA.md",
     "HODISALAR.md",
+    "KONTEYNER.md",
     "openapi.json",
 )
 
@@ -106,7 +107,7 @@ def test_module_reference_lists_every_module():
         assert f"## `{rel}`" in modules_md, f"{rel} ro'yxatda yo'q"
 
 
-@pytest.mark.parametrize("name", REQUIRED_DOCS[:6])
+@pytest.mark.parametrize("name", REQUIRED_DOCS[:7])
 def test_markdown_links_resolve(name):
     """Hujjat ichidagi nisbiy havolalar mavjud faylga ishora qiladi."""
     text = (DOCS_DIR / name).read_text(encoding="utf-8")

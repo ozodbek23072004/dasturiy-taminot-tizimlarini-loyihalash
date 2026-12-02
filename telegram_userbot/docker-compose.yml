@@ -1,0 +1,38 @@
+# Ikki xizmat, bitta obraz.
+#
+#   docker compose up -d api              # REST API: http://127.0.0.1:8765/docs
+#   docker compose --profile bot up -d    # Telegram userbot ham
+#   docker compose logs -f api
+#   docker compose down
+#
+# Ma'lumotlar ./data jildida qoladi: userbot.db, state.json, bot.log.
+
+name: telegram-userbot
+
+x-common: &common
+  image: telegram-userbot:1.0
+  build:
+    context: .
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATA_DIR: /data
+    API_HOST: 0.0.0.0
+  volumes:
+    - ./data:/data
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *common
+    command: ["python", "-m", "app.api"]
+    ports:
+      - "8765:8000"
+
+  bot:
+    <<: *common
+    command: ["python", "-m", "app.main"]
+    profiles: ["bot"]
+    healthcheck:
+      disable: true

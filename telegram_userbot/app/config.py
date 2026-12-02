@@ -24,11 +24,15 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent      # telegram_userbot/
 load_dotenv(BASE_DIR / ".env")
 
-SESSION_PATH = BASE_DIR / "userbot_session"
-STATE_FILE = BASE_DIR / "state.json"
-HISTORY_FILE = BASE_DIR / "history.json"
-DB_FILE = BASE_DIR / "userbot.db"
-LOG_FILE = BASE_DIR / "bot.log"
+# Konteynerda ma'lumotlar alohida jildda turadi: DATA_DIR=/data.
+# Hostda esa hamma narsa loyiha papkasida qoladi.
+DATA_DIR = Path(os.getenv("DATA_DIR", "") or BASE_DIR)
+
+SESSION_PATH = DATA_DIR / "userbot_session"
+STATE_FILE = DATA_DIR / "state.json"
+HISTORY_FILE = DATA_DIR / "history.json"
+DB_FILE = DATA_DIR / "userbot.db"
+LOG_FILE = DATA_DIR / "bot.log"
 
 
 # ── .env qiymatlarini xavfsiz o'qish ─────────────────────────────────────────

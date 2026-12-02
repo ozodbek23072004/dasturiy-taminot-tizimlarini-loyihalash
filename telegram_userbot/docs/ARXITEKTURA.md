@@ -85,6 +85,14 @@ DeliverReply   ──► ReplyDelivered  ┘                   └► StatsListe
 Bitta ishlovchi xato bersa, qolganlari hodisani baribir oladi. Batafsil:
 [`HODISALAR.md`](HODISALAR.md).
 
+## Konteynerlashtirish
+
+Butun tizim bitta ikki bosqichli obrazga yig'iladi: `builder` venv ni
+tayyorlaydi, `runtime` faqat kod va venv ni oladi. Obrazdan ikkita xizmat
+ishlaydi — `api` (REST) va `bot` (Telegram). Yoziladigan fayllar `/data`
+volume'ida qoladi, jarayon esa root emas (`USER bot`). Batafsil:
+[`KONTEYNER.md`](KONTEYNER.md).
+
 ## Hujjatlar qanday yasaladi
 
 Hujjat kod bilan birga yashaydi:

@@ -10,3 +10,4 @@ userbot.db-wal
 userbot.db-shm
 bot.log
 bot.log.*
+data/

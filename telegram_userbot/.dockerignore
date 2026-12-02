@@ -1,0 +1,33 @@
+# Build kontekstiga tushmasligi kerak bo'lgan narsalar.
+# Bu ro'yxat obrazni kichraytiradi va sirlarni himoya qiladi.
+
+.git
+.gitignore
+.idea
+.venv
+.pytest_cache
+__pycache__/
+*.py[cod]
+
+# sirlar va sessiya
+.env
+*.session
+*.session-journal
+
+# ish vaqtida yaratiladigan fayllar
+state.json
+history.json
+userbot.db
+userbot.db-wal
+userbot.db-shm
+bot.log
+bot.log.*
+data/
+
+# konteyner ichida kerak emas
+docs/
+tests/
+requirements-dev.txt
+Dockerfile
+.dockerignore
+docker-compose.yml

@@ -15,7 +15,11 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 │   ├── Laboratoriya_ishi_3.docx
 │   ├── Laboratoriya_ishi_4.docx
 │   ├── Laboratoriya_ishi_5.docx
-│   └── Laboratoriya_ishi_6.docx
+│   ├── Laboratoriya_ishi_6.docx
+│   ├── Laboratoriya_ishi_7.docx
+│   ├── Laboratoriya_ishi_8.docx
+│   ├── Laboratoriya_ishi_9.docx
+│   └── Laboratoriya_ishi_10.docx
 └── telegram_userbot/          # amaliy loyiha (Telethon + OpenAI)
     ├── app/
     │   ├── domain/            # obyektlar, qoidalar, splitting (Strategy)
@@ -25,7 +29,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
     │   ├── api/               # REST API: FastAPI, Swagger, /health /chats
     │   ├── db/                # SQLite ulanishi va sxema migratsiyalari
     │   ├── events/            # hodisalar shinasi va ishlovchilar
-    │   ├── config.py          # Settings — Singleton
+    │   ├── config.py          # Settings — Singleton (DATA_DIR)
     │   ├── factories.py       # Factory: provayder, tarix, bo'laklash
     │   ├── container.py       # composition root (DI)
     │   ├── handlers.py        # Telegram voqealari
@@ -34,6 +38,9 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
     ├── docs/                  # texnik hujjatlar (API, arxitektura, qo'llanma)
     ├── scripts/               # demo va hujjat generatori
     ├── tests/                 # pytest testlari
+    ├── Dockerfile           # ikki bosqichli obraz
+    ├── docker-compose.yml   # api + bot xizmatlari
+    ├── .dockerignore
     ├── bot.py
     ├── requirements.txt
     ├── .env.example
@@ -42,7 +49,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 
 ## Laboratoriya ishlari
 
-Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, har biri 2 soat. `laboratoriya_ishlari/` papkasida hozircha L1–L8 hisobotlari mavjud. L1–L5 bo'yicha qadam-baqadam reja va skrinshot joylari [`REJA_L1_L5.md`](REJA_L1_L5.md) faylida:
+Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, har biri 2 soat. `laboratoriya_ishlari/` papkasida hozircha L1–L10 hisobotlari mavjud. L1–L5 bo'yicha qadam-baqadam reja va skrinshot joylari [`REJA_L1_L5.md`](REJA_L1_L5.md) faylida:
 
 | L | Mavzu | Hisobot |
 |---|---|---|
@@ -55,7 +62,7 @@ Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, h
 | L7 | Dasturiy xizmatlar interfeyslarini tavsiflash va texnik hujjatlar | ✅ |
 | L8 | Ma'lumotlar bazasi bilan ishlash, migratsiya va tranzaksiyalar | ✅ |
 | L9 | Hodisaga asoslangan modul va xabar almashinuv mexanizmi | ✅ |
-| L10 | Konteynerlashtirish asosida loyihalash muhitini shakllantirish | ⬜ |
+| L10 | Konteynerlashtirish asosida loyihalash muhitini shakllantirish | ✅ |
 | L11 | Tizimni birlik va integratsion sinovlardan o'tkazish | ⬜ |
 | L12 | Uzluksiz integratsiyalash va avtomatlashtirilgan sinov jarayoni | ⬜ |
 | L13 | Foydalanuvchini autentifikatsiyalash va vakolatlarni boshqarish | ⬜ |
@@ -122,6 +129,15 @@ python scripts/demo_api.py paths        # OpenAPI yo'llari jadvali
 | POST | `/chats/{chat_id}/messages` | xabar yuborish va AI javobi |
 | DELETE | `/chats/{chat_id}` | tarixni tozalash |
 
+**Konteynerda ishga tushirish**
+
+```bash
+docker build -t telegram-userbot:1.0 .
+docker compose up -d api                 # http://127.0.0.1:8765/docs
+docker compose --profile bot up -d       # userbot ham qo'shiladi
+docker compose down
+```
+
 ## Hujjatlar
 
 Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
@@ -134,6 +150,7 @@ Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
 | [`MODULLAR.md`](telegram_userbot/docs/MODULLAR.md) | modul, sinf va funksiyalar | docstring'lar |
 | [`BAZA.md`](telegram_userbot/docs/BAZA.md) | sxema, migratsiya, tranzaksiya | qo'lda |
 | [`HODISALAR.md`](telegram_userbot/docs/HODISALAR.md) | hodisa turlari, shina, ishlovchilar | qo'lda |
+| [`KONTEYNER.md`](telegram_userbot/docs/KONTEYNER.md) | obraz, compose, volume, healthcheck | qo'lda |
 | [`openapi.json`](telegram_userbot/docs/openapi.json) | mashina o'qiydigan shartnoma | OpenAPI sxemasi |
 
 Yasaladigan hujjatlar qo'lda tahrirlanmaydi:
