@@ -78,6 +78,9 @@ class JsonHistory:
         if self._chats.pop(chat_id, None) is not None:
             self._save()
 
+    def chats(self) -> list[int]:
+        return sorted(self._chats)
+
     def cleanup(self, ttl_seconds: int) -> int:
         """TTL dan eski suhbatlarni o'chiradi, tozalanganlar sonini qaytaradi."""
         now = time.time()

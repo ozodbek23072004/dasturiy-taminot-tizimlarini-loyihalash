@@ -36,6 +36,9 @@ class MemoryHistory:
         self._history.pop(chat_id, None)
         self._last_activity.pop(chat_id, None)
 
+    def chats(self) -> list[int]:
+        return sorted(self._history)
+
     def cleanup(self, ttl_seconds: int) -> int:
         """TTL dan eski suhbatlarni o'chiradi, tozalanganlar sonini qaytaradi."""
         now = time.time()

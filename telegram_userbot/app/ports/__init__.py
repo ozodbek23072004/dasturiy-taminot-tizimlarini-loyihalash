@@ -47,6 +47,10 @@ class HistoryStore(Protocol):
     def clear(self, chat_id: int) -> None:
         ...
 
+    def chats(self) -> list[int]:
+        """Tarixi bor chatlar ro'yxati."""
+        ...
+
     def cleanup(self, ttl_seconds: int) -> int:
         """Muddati o'tgan suhbatlarni tozalaydi, sonini qaytaradi."""
         ...

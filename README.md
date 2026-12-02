@@ -13,13 +13,16 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 │   ├── Laboratoriya_ishi_1.docx
 │   ├── Laboratoriya_ishi_2.docx
 │   ├── Laboratoriya_ishi_3.docx
-│   └── Laboratoriya_ishi_4.docx
+│   ├── Laboratoriya_ishi_4.docx
+│   ├── Laboratoriya_ishi_5.docx
+│   └── Laboratoriya_ishi_6.docx
 └── telegram_userbot/          # amaliy loyiha (Telethon + OpenAI)
     ├── app/
     │   ├── domain/            # obyektlar, qoidalar, splitting (Strategy)
     │   ├── ports/             # interfeyslar: AIProvider, MessageSender, ...
     │   ├── usecases/          # ShouldReply, GenerateReply, DeliverReply, Debounce
     │   ├── adapters/          # Telethon, OpenAI, DemoAI, Memory/JsonHistory
+    │   ├── api/               # REST API: FastAPI, Swagger, /health /chats
     │   ├── config.py          # Settings — Singleton
     │   ├── factories.py       # Factory: provayder, tarix, bo'laklash
     │   ├── container.py       # composition root (DI)
@@ -94,6 +97,26 @@ SPLIT_STRATEGY=whole python -m demo.cli --offline   # javob bitta xabar bo'lib k
 HISTORY_BACKEND=json python -m demo.cli --offline   # tarix history.json ga yoziladi
 pip install -r requirements-dev.txt && pytest -v
 ```
+
+**REST API**
+
+Yadro ustida HTTP interfeysi ham bor — Swagger hujjati bilan:
+
+```bash
+AI_PROVIDER=demo python -m app.api      # http://127.0.0.1:8000/docs
+python scripts/demo_api.py health       # boshqa terminalda
+python scripts/demo_api.py message
+python scripts/demo_api.py chats
+python scripts/demo_api.py paths        # OpenAPI yo'llari jadvali
+```
+
+| Metod | Yo'l | Vazifasi |
+|---|---|---|
+| GET | `/health` | xizmat holati: provayder, model, uptime |
+| GET | `/chats` | tarixi bor chatlar ro'yxati |
+| GET | `/chats/{chat_id}/messages` | chat tarixi |
+| POST | `/chats/{chat_id}/messages` | xabar yuborish va AI javobi |
+| DELETE | `/chats/{chat_id}` | tarixni tozalash |
 
 Batafsil: [`telegram_userbot/bot.py`](telegram_userbot/bot.py) faylidagi izohlar.
 

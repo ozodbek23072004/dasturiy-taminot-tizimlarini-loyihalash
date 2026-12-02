@@ -94,6 +94,15 @@ class Settings:
     reply_max_parts: int = 3
     reply_soft_limit: int = 160
 
+    # Javob yetkazish pauzalari (API va testlarda 0 bo'lishi mumkin)
+    deliver_gap_min: float = 0.4
+    deliver_gap_max: float = 1.3
+    reply_to_chance: float = 0.25
+
+    # REST API
+    api_host: str = "127.0.0.1"
+    api_port: int = 8000
+
     @classmethod
     def from_env(cls) -> "Settings":
         """`.env` dagi qiymatlardan sozlamalar yasaydi."""
@@ -125,6 +134,11 @@ class Settings:
             split_strategy=os.getenv("SPLIT_STRATEGY", "smart").strip().lower(),
             reply_max_parts=env_int("REPLY_MAX_PARTS", 3),
             reply_soft_limit=env_int("REPLY_SOFT_LIMIT", 160),
+            deliver_gap_min=env_float("DELIVER_GAP_MIN", 0.4),
+            deliver_gap_max=env_float("DELIVER_GAP_MAX", 1.3),
+            reply_to_chance=env_float("REPLY_TO_CHANCE", 0.25),
+            api_host=os.getenv("API_HOST", "127.0.0.1").strip(),
+            api_port=env_int("API_PORT", 8000),
         )
 
 

@@ -26,13 +26,19 @@ from app.factories import (
     build_splitter,
     build_state_store,
 )
+from app.ports import MessageSender
 from app.usecases import DeliverReply, GenerateReply, ReplyPolicy, ShouldReply
 
 
 class Container:
     """Tizimning barcha obyektlari va ularning bog'lanishlari."""
 
-    def __init__(self, client=None, settings: Settings | None = None) -> None:
+    def __init__(
+        self,
+        client=None,
+        settings: Settings | None = None,
+        sender: MessageSender | None = None,
+    ) -> None:
         self.settings = settings or get_settings()
 
         # ── adapterlar: qaysi bajarilish kerakligini sozlama aytadi ──────────
@@ -40,7 +46,7 @@ class Container:
         self.history = build_history(self.settings)
         self.limiter = build_limiter(self.settings)
         self.ai = build_ai(self.settings)
-        self.sender = build_sender(client)
+        self.sender = sender if sender is not None else build_sender(client)
         self.splitter = build_splitter(self.settings)
 
         # ── holat ───────────────────────────────────────────────────────────
@@ -72,6 +78,9 @@ class Container:
             sender=self.sender,
             history=self.history,
             limiter=self.limiter,
+            gap_min=self.settings.deliver_gap_min,
+            gap_max=self.settings.deliver_gap_max,
+            reply_to_chance=self.settings.reply_to_chance,
         )
 
         self.history_ttl = self.settings.history_ttl

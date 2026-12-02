@@ -1,0 +1,137 @@
+"""REST yo'llari — yadro ustidagi yupqa qatlam.
+
+Handler'lar hech qanday biznes qoidasini yozmaydi: ular so'rovni
+`ChatMessage` ga aylantiradi, use case'ni chaqiradi va natijani JSON
+qilib qaytaradi. Xatolar HTTP kodlariga shu yerda o'giriladi.
+"""
+
+from __future__ import annotations
+
+import time
+
+from fastapi import APIRouter, HTTPException, Request, status
+
+from app.api.schemas import (
+    ChatMessages,
+    ChatSummary,
+    HealthOut,
+    MessageIn,
+    ReplyOut,
+)
+from app.container import Container
+from app.domain.errors import DomainError
+from app.domain.messages import ChatMessage
+
+router = APIRouter()
+
+
+def get_container(request: Request) -> Container:
+    """Joriy ilovadagi konteyner (bog'liqliklar bir marta yasaladi)."""
+    return request.app.state.container
+
+
+@router.get(
+    "/health",
+    response_model=HealthOut,
+    tags=["health"],
+    summary="Xizmat holati",
+)
+def health(request: Request) -> HealthOut:
+    """Bot ishlayaptimi, qaysi provayder va model bilan."""
+    container = get_container(request)
+    settings = container.settings
+    return HealthOut(
+        status="ok",
+        uptime_seconds=round(time.time() - container.started_at, 1),
+        ai_enabled=container.state.ai_enabled,
+        ai_provider=settings.ai_provider,
+        model=settings.ai_model,
+        history_backend=settings.history_backend,
+        split_strategy=settings.split_strategy,
+        replies_sent=len(getattr(container.sender, "sent", [])),
+    )
+
+
+@router.get(
+    "/chats",
+    response_model=list[ChatSummary],
+    tags=["chats"],
+    summary="Chatlar ro'yxati",
+)
+def list_chats(request: Request) -> list[ChatSummary]:
+    """Tarixi bor chatlar va ulardagi xabarlar soni."""
+    container = get_container(request)
+    return [
+        ChatSummary(chat_id=chat_id, message_count=len(container.history.get(chat_id)))
+        for chat_id in container.history.chats()
+    ]
+
+
+@router.get(
+    "/chats/{chat_id}/messages",
+    response_model=ChatMessages,
+    tags=["chats"],
+    summary="Chat tarixi",
+    responses={404: {"description": "Chat topilmadi"}},
+)
+def chat_messages(chat_id: int, request: Request) -> ChatMessages:
+    """Shu chat uchun saqlangan oxirgi xabarlar."""
+    container = get_container(request)
+    if chat_id not in container.history.chats():
+        raise HTTPException(status_code=404, detail="Chat topilmadi")
+
+    return ChatMessages(
+        chat_id=chat_id,
+        messages=container.history.get(chat_id),
+    )
+
+
+@router.post(
+    "/chats/{chat_id}/messages",
+    response_model=ReplyOut,
+    status_code=status.HTTP_201_CREATED,
+    tags=["chats"],
+    summary="Xabar yuborish va AI javobini olish",
+    responses={400: {"description": "Xabar qoidasi buzildi"}, 429: {"description": "Limit tugadi"}},
+)
+async def create_message(chat_id: int, payload: MessageIn, request: Request) -> ReplyOut:
+    """Xabarni qabul qiladi, AI javobini tayyorlaydi va bo'laklab yuboradi."""
+    container = get_container(request)
+
+    try:
+        message = ChatMessage(
+            chat_id=chat_id,
+            sender_id=payload.sender_id or chat_id,
+            text=payload.text,
+            message_id=payload.message_id,
+        )
+    except DomainError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    plan = await container.generate(message)
+    if plan.is_empty:
+        raise HTTPException(status_code=502, detail="AI javob qaytarmadi")
+
+    sent = await container.deliver(message, plan)
+    if not sent:
+        raise HTTPException(status_code=429, detail="Javob limiti tugagan")
+
+    return ReplyOut(
+        chat_id=chat_id,
+        parts=plan.parts,
+        raw=plan.raw,
+        sent=sent,
+        typing_seconds=plan.typing_seconds,
+    )
+
+
+@router.delete(
+    "/chats/{chat_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    tags=["chats"],
+    summary="Chat tarixini tozalash",
+)
+def clear_chat(chat_id: int, request: Request) -> None:
+    """Shu chatning suhbat tarixini o'chiradi."""
+    container = get_container(request)
+    container.history.clear(chat_id)
