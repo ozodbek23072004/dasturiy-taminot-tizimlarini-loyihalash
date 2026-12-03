@@ -7,9 +7,9 @@ Loyiha ikki qavatli sinovdan o'tadi: **birlik** testlari qismlarni alohida,
 
 | Qavat | Soni | Nima tekshiriladi |
 |---|---|---|
-| Birlik | 161 | domen qoidalari, use case'lar, adapterlar, API yo'llari, Docker |
-| Integratsiya | 6 | butun oqim: xabar → AI → yuborish → SQLite |
-| **Jami** | **167** | kod qamrovi 77.1% |
+| Birlik | 162 | domen qoidalari, use case'lar, adapterlar, API yo'llari, Docker |
+| Integratsiya | 9 | butun oqim: xabar → AI → yuborish → SQLite → metrika |
+| **Jami** | **171** | kod qamrovi 77.1% |
 
 Testlar `pytest.ini` dagi `unit` va `integration` markerlari bilan ajratiladi.
 Belgilanmagan test avtomatik `unit` hisoblanadi (`tests/conftest.py`).

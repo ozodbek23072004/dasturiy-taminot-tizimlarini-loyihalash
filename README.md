@@ -54,7 +54,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 
 ## Laboratoriya ishlari
 
-Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, har biri 2 soat. `laboratoriya_ishlari/` papkasida hozircha L1–L10 hisobotlari mavjud. L1–L5 bo'yicha qadam-baqadam reja va skrinshot joylari [`REJA_L1_L5.md`](REJA_L1_L5.md) faylida:
+Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, har biri 2 soat. `laboratoriya_ishlari/` papkasida L1–L15 hisobotlari mavjud. L1–L5 bo'yicha qadam-baqadam reja va skrinshot joylari [`REJA_L1_L5.md`](REJA_L1_L5.md) faylida:
 
 | L | Mavzu | Hisobot |
 |---|---|---|
@@ -72,7 +72,7 @@ Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, h
 | L12 | Uzluksiz integratsiyalash va avtomatlashtirilgan sinov jarayoni | ✅ |
 | L13 | Foydalanuvchini autentifikatsiyalash va vakolatlarni boshqarish | ✅ |
 | L14 | Jurnal yuritish, ko'rsatkichlarni yig'ish va monitoring | ✅ |
-| L15 | Kompleks integratsiyalash, sinovdan o'tkazish va natijalar tahlili | ⬜ |
+| L15 | Kompleks integratsiyalash, sinovdan o'tkazish va natijalar tahlili | ✅ |
 
 ## Amaliy loyiha: Telegram AI Userbot
 
@@ -139,6 +139,7 @@ python scripts/demo_api.py chats
 python scripts/demo_api.py paths        # OpenAPI yo'llari jadvali
 python scripts/demo_auth.py             # kalit va rollar jadvali
 python scripts/demo_metrics.py          # jurnal va Prometheus ko'rsatkichlari
+python scripts/demo_final.py            # kompleks integratsiya va natijalar
 ```
 
 | Metod | Yo'l | Kerakli rol | Vazifasi |
@@ -182,6 +183,7 @@ Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
 | [`CI.md`](telegram_userbot/docs/CI.md) | workflow, qadamlar, lokal tekshiruv | qo'lda |
 | [`AUTENTIFIKATSIYA.md`](telegram_userbot/docs/AUTENTIFIKATSIYA.md) | API kalitlari, rollar, 401/403 | qo'lda |
 | [`MONITORING.md`](telegram_userbot/docs/MONITORING.md) | jurnal, metrika, Prometheus, /metrics | qo'lda |
+| [`NATIJALAR.md`](telegram_userbot/docs/NATIJALAR.md) | yakuniy natijalar va tahlil | qo'lda |
 | [`openapi.json`](telegram_userbot/docs/openapi.json) | mashina o'qiydigan shartnoma | OpenAPI sxemasi |
 
 Yasaladigan hujjatlar qo'lda tahrirlanmaydi:
