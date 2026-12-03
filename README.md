@@ -29,7 +29,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
     │   ├── ports/             # interfeyslar: AIProvider, MessageSender, ...
     │   ├── usecases/          # ShouldReply, GenerateReply, DeliverReply, Debounce
     │   ├── adapters/          # Telethon, OpenAI, DemoAI, Memory/JsonHistory
-    │   ├── api/               # REST API: FastAPI, Swagger, /health /chats
+    │   ├── api/               # REST API: FastAPI, Swagger, /health /chats, kalit+rol
     │   ├── db/                # SQLite ulanishi va sxema migratsiyalari
     │   ├── events/            # hodisalar shinasi va ishlovchilar
     │   ├── config.py          # Settings — Singleton (DATA_DIR)
@@ -69,7 +69,7 @@ Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, h
 | L10 | Konteynerlashtirish asosida loyihalash muhitini shakllantirish | ✅ |
 | L11 | Tizimni birlik va integratsion sinovlardan o'tkazish | ✅ |
 | L12 | Uzluksiz integratsiyalash va avtomatlashtirilgan sinov jarayoni | ✅ |
-| L13 | Foydalanuvchini autentifikatsiyalash va vakolatlarni boshqarish | ⬜ |
+| L13 | Foydalanuvchini autentifikatsiyalash va vakolatlarni boshqarish | ✅ |
 | L14 | Jurnal yuritish, ko'rsatkichlarni yig'ish va monitoring | ⬜ |
 | L15 | Kompleks integratsiyalash, sinovdan o'tkazish va natijalar tahlili | ⬜ |
 
@@ -136,15 +136,22 @@ python scripts/demo_api.py health       # boshqa terminalda
 python scripts/demo_api.py message
 python scripts/demo_api.py chats
 python scripts/demo_api.py paths        # OpenAPI yo'llari jadvali
+python scripts/demo_auth.py             # kalit va rollar jadvali
 ```
 
-| Metod | Yo'l | Vazifasi |
-|---|---|---|
-| GET | `/health` | xizmat holati: provayder, model, uptime |
-| GET | `/chats` | tarixi bor chatlar ro'yxati |
-| GET | `/chats/{chat_id}/messages` | chat tarixi |
-| POST | `/chats/{chat_id}/messages` | xabar yuborish va AI javobi |
-| DELETE | `/chats/{chat_id}` | tarixni tozalash |
+| Metod | Yo'l | Kerakli rol | Vazifasi |
+|---|---|---|---|
+| GET | `/health` | — | xizmat holati: provayder, model, uptime |
+| GET | `/whoami` | viewer | kalit qaysi rolga ega |
+| GET | `/chats` | viewer | tarixi bor chatlar ro'yxati |
+| GET | `/chats/{chat_id}/messages` | viewer | chat tarixi |
+| POST | `/chats/{chat_id}/messages` | operator | xabar yuborish va AI javobi |
+| DELETE | `/chats/{chat_id}` | admin | tarixni tozalash |
+
+API kalit bilan himoyalanadi: so'rovda `X-API-Key` sarlavhasi yuboriladi.
+Kalitlar `.env` dagi `API_KEYS` o'zgaruvchisida `kalit:rol` ko'rinishida
+turadi. Bo'sh bo'lsa himoya o'chiq qoladi (lokal ishlab chiqish uchun).
+Batafsil: [`AUTENTIFIKATSIYA.md`](telegram_userbot/docs/AUTENTIFIKATSIYA.md).
 
 **Konteynerda ishga tushirish**
 
@@ -170,6 +177,7 @@ Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
 | [`KONTEYNER.md`](telegram_userbot/docs/KONTEYNER.md) | obraz, compose, volume, healthcheck | qo'lda |
 | [`SINOVLAR.md`](telegram_userbot/docs/SINOVLAR.md) | birlik/integratsion testlar, qamrov | qo'lda |
 | [`CI.md`](telegram_userbot/docs/CI.md) | workflow, qadamlar, lokal tekshiruv | qo'lda |
+| [`AUTENTIFIKATSIYA.md`](telegram_userbot/docs/AUTENTIFIKATSIYA.md) | API kalitlari, rollar, 401/403 | qo'lda |
 | [`openapi.json`](telegram_userbot/docs/openapi.json) | mashina o'qiydigan shartnoma | OpenAPI sxemasi |
 
 Yasaladigan hujjatlar qo'lda tahrirlanmaydi:

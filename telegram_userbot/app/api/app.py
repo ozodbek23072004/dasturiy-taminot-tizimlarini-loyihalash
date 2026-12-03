@@ -31,6 +31,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ),
         openapi_tags=[
             {"name": "health", "description": "Xizmat holati"},
+            {"name": "auth", "description": "Autentifikatsiya va rol"},
             {"name": "chats", "description": "Chatlar va xabarlar"},
         ],
     )

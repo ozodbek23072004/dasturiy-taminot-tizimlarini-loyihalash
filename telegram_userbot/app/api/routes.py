@@ -9,14 +9,16 @@ from __future__ import annotations
 
 import time
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
+from app.api.auth import Role, require_role
 from app.api.schemas import (
     ChatMessages,
     ChatSummary,
     HealthOut,
     MessageIn,
     ReplyOut,
+    WhoAmI,
 )
 from app.container import Container
 from app.domain.errors import DomainError
@@ -53,10 +55,28 @@ def health(request: Request) -> HealthOut:
 
 
 @router.get(
+    "/whoami",
+    response_model=WhoAmI,
+    tags=["auth"],
+    summary="Joriy API kalitning roli",
+    responses={401: {"description": "Kalit yaroqsiz"}},
+)
+def whoami(
+    request: Request,
+    role: Role = Depends(require_role(Role.viewer)),
+) -> WhoAmI:
+    """Kalit qaysi rolga ega ekanini qaytaradi."""
+    settings = request.app.state.settings
+    return WhoAmI(role=role.value, auth_enabled=bool(settings.api_keys))
+
+
+@router.get(
     "/chats",
     response_model=list[ChatSummary],
     tags=["chats"],
     summary="Chatlar ro'yxati",
+    dependencies=[Depends(require_role(Role.viewer))],
+    responses={401: {"description": "Kalit yaroqsiz"}},
 )
 def list_chats(request: Request) -> list[ChatSummary]:
     """Tarixi bor chatlar va ulardagi xabarlar soni."""
@@ -72,7 +92,8 @@ def list_chats(request: Request) -> list[ChatSummary]:
     response_model=ChatMessages,
     tags=["chats"],
     summary="Chat tarixi",
-    responses={404: {"description": "Chat topilmadi"}},
+    dependencies=[Depends(require_role(Role.viewer))],
+    responses={401: {"description": "Kalit yaroqsiz"}, 404: {"description": "Chat topilmadi"}},
 )
 def chat_messages(chat_id: int, request: Request) -> ChatMessages:
     """Shu chat uchun saqlangan oxirgi xabarlar."""
@@ -92,7 +113,8 @@ def chat_messages(chat_id: int, request: Request) -> ChatMessages:
     status_code=status.HTTP_201_CREATED,
     tags=["chats"],
     summary="Xabar yuborish va AI javobini olish",
-    responses={400: {"description": "Xabar qoidasi buzildi"}, 429: {"description": "Limit tugadi"}},
+    dependencies=[Depends(require_role(Role.operator))],
+    responses={400: {"description": "Xabar qoidasi buzildi"}, 401: {"description": "Kalit yaroqsiz"}, 403: {"description": "Ruxsat yo'q"}, 429: {"description": "Limit tugadi"}},
 )
 async def create_message(chat_id: int, payload: MessageIn, request: Request) -> ReplyOut:
     """Xabarni qabul qiladi, AI javobini tayyorlaydi va bo'laklab yuboradi."""
@@ -130,6 +152,8 @@ async def create_message(chat_id: int, payload: MessageIn, request: Request) -> 
     status_code=status.HTTP_204_NO_CONTENT,
     tags=["chats"],
     summary="Chat tarixini tozalash",
+    dependencies=[Depends(require_role(Role.admin))],
+    responses={401: {"description": "Kalit yaroqsiz"}, 403: {"description": "Faqat admin uchun"}},
 )
 def clear_chat(chat_id: int, request: Request) -> None:
     """Shu chatning suhbat tarixini o'chiradi."""

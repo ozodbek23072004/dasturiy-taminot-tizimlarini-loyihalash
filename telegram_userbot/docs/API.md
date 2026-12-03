@@ -13,6 +13,7 @@ Mashina o'qiydigan shartnoma: [`openapi.json`](openapi.json).
 | Metod | Yo'l | Tavsif | Muvaffaqiyatli javob |
 |---|---|---|---|
 | `GET` | `/health` | Xizmat holati | 200 |
+| `GET` | `/whoami` | Joriy API kalitning roli | 200 |
 | `GET` | `/chats` | Chatlar ro'yxati | 200 |
 | `GET` | `/chats/{chat_id}/messages` | Chat tarixi | 200 |
 | `POST` | `/chats/{chat_id}/messages` | Xabar yuborish va AI javobini olish | 201 |
@@ -30,15 +31,37 @@ Bot ishlayaptimi, qaysi provayder va model bilan.
 |---|---|
 | 200 | Successful Response → `HealthOut` |
 
+### `GET /whoami`
+
+**Joriy API kalitning roli**
+
+Kalit qaysi rolga ega ekanini qaytaradi.
+
+| Parametr | Joy | Turi | Majburiy |
+|---|---|---|---|
+| `x-api-key` | header | — | yo'q |
+
+| Kod | Ma'nosi |
+|---|---|
+| 200 | Successful Response → `WhoAmI` |
+| 401 | Kalit yaroqsiz |
+| 422 | Validation Error → `HTTPValidationError` |
+
 ### `GET /chats`
 
 **Chatlar ro'yxati**
 
 Tarixi bor chatlar va ulardagi xabarlar soni.
 
+| Parametr | Joy | Turi | Majburiy |
+|---|---|---|---|
+| `x-api-key` | header | — | yo'q |
+
 | Kod | Ma'nosi |
 |---|---|
 | 200 | Successful Response |
+| 401 | Kalit yaroqsiz |
+| 422 | Validation Error → `HTTPValidationError` |
 
 ### `GET /chats/{chat_id}/messages`
 
@@ -49,10 +72,12 @@ Shu chat uchun saqlangan oxirgi xabarlar.
 | Parametr | Joy | Turi | Majburiy |
 |---|---|---|---|
 | `chat_id` | path | integer | ha |
+| `x-api-key` | header | — | yo'q |
 
 | Kod | Ma'nosi |
 |---|---|
 | 200 | Successful Response → `ChatMessages` |
+| 401 | Kalit yaroqsiz |
 | 404 | Chat topilmadi |
 | 422 | Validation Error → `HTTPValidationError` |
 
@@ -65,6 +90,7 @@ Xabarni qabul qiladi, AI javobini tayyorlaydi va bo'laklab yuboradi.
 | Parametr | Joy | Turi | Majburiy |
 |---|---|---|---|
 | `chat_id` | path | integer | ha |
+| `x-api-key` | header | — | yo'q |
 
 **So'rov tanasi:** `MessageIn`
 
@@ -72,6 +98,8 @@ Xabarni qabul qiladi, AI javobini tayyorlaydi va bo'laklab yuboradi.
 |---|---|
 | 201 | Successful Response → `ReplyOut` |
 | 400 | Xabar qoidasi buzildi |
+| 401 | Kalit yaroqsiz |
+| 403 | Ruxsat yo'q |
 | 429 | Limit tugadi |
 | 422 | Validation Error → `HTTPValidationError` |
 
@@ -84,10 +112,13 @@ Shu chatning suhbat tarixini o'chiradi.
 | Parametr | Joy | Turi | Majburiy |
 |---|---|---|---|
 | `chat_id` | path | integer | ha |
+| `x-api-key` | header | — | yo'q |
 
 | Kod | Ma'nosi |
 |---|---|
 | 204 | Successful Response |
+| 401 | Kalit yaroqsiz |
+| 403 | Faqat admin uchun |
 | 422 | Validation Error → `HTTPValidationError` |
 
 ## Modellar
@@ -155,3 +186,12 @@ AI javobi va uning bo'laklari.
 | `raw` | string | ha | AI qaytargan to'liq matn |
 | `sent` | boolean | ha | Javob yuborildimi (limit tugamagan bo'lsa) |
 | `typing_seconds` | array | ha | Har bo'lak uchun yozish vaqti |
+
+### `WhoAmI`
+
+Joriy API kalitning roli va himoya holati.
+
+| Maydon | Turi | Majburiy | Tavsif |
+|---|---|---|---|
+| `role` | string | ha | Rol: viewer, operator yoki admin |
+| `auth_enabled` | boolean | ha | API kalitlari sozlanganmi |

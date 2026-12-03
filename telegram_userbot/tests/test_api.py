@@ -99,6 +99,7 @@ def test_openapi_documents_every_path(client):
 
     assert set(paths) == {
         "/health",
+        "/whoami",
         "/chats",
         "/chats/{chat_id}/messages",
         "/chats/{chat_id}",

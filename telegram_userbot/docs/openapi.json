@@ -246,6 +246,27 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WhoAmI": {
+        "description": "Joriy API kalitning roli va himoya holati.",
+        "properties": {
+          "auth_enabled": {
+            "description": "API kalitlari sozlanganmi",
+            "title": "Auth Enabled",
+            "type": "boolean"
+          },
+          "role": {
+            "description": "Rol: viewer, operator yoki admin",
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "auth_enabled"
+        ],
+        "title": "WhoAmI",
+        "type": "object"
       }
     }
   },
@@ -260,6 +281,24 @@
       "get": {
         "description": "Tarixi bor chatlar va ulardagi xabarlar soni.",
         "operationId": "list_chats_chats_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -274,6 +313,19 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "description": "Kalit yaroqsiz"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Chatlar ro'yxati",
@@ -295,11 +347,33 @@
               "title": "Chat Id",
               "type": "integer"
             }
+          },
+          {
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
           }
         ],
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "401": {
+            "description": "Kalit yaroqsiz"
+          },
+          "403": {
+            "description": "Faqat admin uchun"
           },
           "422": {
             "content": {
@@ -331,6 +405,22 @@
               "title": "Chat Id",
               "type": "integer"
             }
+          },
+          {
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
           }
         ],
         "responses": {
@@ -343,6 +433,9 @@
               }
             },
             "description": "Successful Response"
+          },
+          "401": {
+            "description": "Kalit yaroqsiz"
           },
           "404": {
             "description": "Chat topilmadi"
@@ -375,6 +468,22 @@
               "title": "Chat Id",
               "type": "integer"
             }
+          },
+          {
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
           }
         ],
         "requestBody": {
@@ -400,6 +509,12 @@
           },
           "400": {
             "description": "Xabar qoidasi buzildi"
+          },
+          "401": {
+            "description": "Kalit yaroqsiz"
+          },
+          "403": {
+            "description": "Ruxsat yo'q"
           },
           "422": {
             "content": {
@@ -442,12 +557,69 @@
           "health"
         ]
       }
+    },
+    "/whoami": {
+      "get": {
+        "description": "Kalit qaysi rolga ega ekanini qaytaradi.",
+        "operationId": "whoami_whoami_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhoAmI"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Kalit yaroqsiz"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Joriy API kalitning roli",
+        "tags": [
+          "auth"
+        ]
+      }
     }
   },
   "tags": [
     {
       "description": "Xizmat holati",
       "name": "health"
+    },
+    {
+      "description": "Autentifikatsiya va rol",
+      "name": "auth"
     },
     {
       "description": "Chatlar va xabarlar",

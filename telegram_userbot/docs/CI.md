@@ -21,7 +21,7 @@ Fayl: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 | Qadam | Buyruq | Nimani tekshiradi |
 |---|---|---|
 | O'rnatish | `pip install -r requirements-dev.txt` | Python va kesh (`setup-python`) |
-| Sinovlar | `python scripts/test_report.py --check` | 143 test va 70% qamrov |
+| Sinovlar | `python scripts/test_report.py --check` | 156 test va 70% qamrov |
 | Hujjatlar | `python scripts/gen_docs.py --check` | hujjat koddan orqada emas |
 | Konteyner | `python scripts/check_docker.py` | Dockerfile va compose |
 

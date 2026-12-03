@@ -172,6 +172,25 @@ REST API ilovasi — uchinchi interfeys.
 |---|---|
 | `def create_app(settings)` | Ilovani yasaydi; testda o'z `Settings` ni berish mumkin. |
 
+## `app/api/auth.py`
+
+API kalitlari orqali autentifikatsiya va vakolatlarni tekshirish.
+
+| Sinf | Vazifasi |
+|---|---|
+| `Role` | Foydalanuvchi roli va uning huquqlari. |
+
+**`Role` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `level()` | Rolning darajasi: kattasi ko'proq huquqqa ega. |
+
+| Funksiya | Vazifasi |
+|---|---|
+| `def resolve_role(keys, api_key)` | Kalitga mos rolni qaytaradi; kalit yo'q yoki notanish bo'lsa `None`. |
+| `def require_role(required)` | Berilgan roldan past bo'lmagan foydalanuvchini talab qiluvchi bog'liqlik. |
+
 ## `app/api/routes.py`
 
 REST yo'llari — yadro ustidagi yupqa qatlam.
@@ -180,6 +199,7 @@ REST yo'llari — yadro ustidagi yupqa qatlam.
 |---|---|
 | `def get_container(request)` | Joriy ilovadagi konteyner (bog'liqliklar bir marta yasaladi). |
 | `def health(request)` | Bot ishlayaptimi, qaysi provayder va model bilan. |
+| `def whoami(request, role)` | Kalit qaysi rolga ega ekanini qaytaradi. |
 | `def list_chats(request)` | Tarixi bor chatlar va ulardagi xabarlar soni. |
 | `def chat_messages(chat_id, request)` | Shu chat uchun saqlangan oxirgi xabarlar. |
 | `async def create_message(chat_id, payload, request)` | Xabarni qabul qiladi, AI javobini tayyorlaydi va bo'laklab yuboradi. |
@@ -197,6 +217,7 @@ REST API uchun so'rov va javob modellari (Pydantic).
 | `ChatSummary` | Chat haqida qisqa ma'lumot. |
 | `ChatMessages` | Chat tarixi. |
 | `HealthOut` | Xizmat holati. |
+| `WhoAmI` | Joriy API kalitning roli va himoya holati. |
 
 ## `app/config.py`
 
@@ -218,6 +239,7 @@ Loyiha konfiguratsiyasi — Singleton andozasi.
 | `def env_float(key, default)` | Haqiqiy sonli qiymatni o'qiydi; xato bo'lsa — `default`. |
 | `def env_bool(key, default)` | Mantiqiy qiymatni o'qiydi (`1/true/yes/on`). |
 | `def env_list(key)` | Vergul bilan ajratilgan ro'yxatni o'qiydi. |
+| `def env_pairs(key)` | `nom:qiymat` juftlarini vergul bilan ajratib o'qiydi (masalan API kalitlari). |
 | `def get_settings()` | Sozlamalarning yagona nusxasi (Singleton). |
 | `def setup_logging()` | Loggerni bir marta sozlaydi va qaytaradi. |
 

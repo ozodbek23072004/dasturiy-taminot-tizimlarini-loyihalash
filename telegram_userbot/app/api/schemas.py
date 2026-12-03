@@ -68,3 +68,10 @@ class HealthOut(BaseModel):
     history_backend: str
     split_strategy: str
     replies_sent: int
+
+
+class WhoAmI(BaseModel):
+    """Joriy API kalitning roli va himoya holati."""
+
+    role: str = Field(description="Rol: viewer, operator yoki admin")
+    auth_enabled: bool = Field(description="API kalitlari sozlanganmi")

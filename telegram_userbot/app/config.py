@@ -65,6 +65,16 @@ def env_list(key: str) -> tuple[str, ...]:
     return tuple(x.strip() for x in os.getenv(key, "").split(",") if x.strip())
 
 
+def env_pairs(key: str) -> tuple[tuple[str, str], ...]:
+    """`nom:qiymat` juftlarini vergul bilan ajratib o'qiydi (masalan API kalitlari)."""
+    pairs = []
+    for item in env_list(key):
+        name, sep, value = item.partition(":")
+        if sep and name.strip() and value.strip():
+            pairs.append((name.strip(), value.strip()))
+    return tuple(pairs)
+
+
 # ── Sozlamalar ───────────────────────────────────────────────────────────────
 @dataclass(frozen=True)
 class Settings:
@@ -112,6 +122,9 @@ class Settings:
     api_host: str = "127.0.0.1"
     api_port: int = 8000
 
+    # API kalitlari: (kalit, rol) juftlari. Bo'sh bo'lsa himoya o'chiq.
+    api_keys: tuple[tuple[str, str], ...] = ()
+
     @classmethod
     def from_env(cls) -> "Settings":
         """`.env` dagi qiymatlardan sozlamalar yasaydi."""
@@ -148,6 +161,7 @@ class Settings:
             reply_to_chance=env_float("REPLY_TO_CHANCE", 0.25),
             api_host=os.getenv("API_HOST", "127.0.0.1").strip(),
             api_port=env_int("API_PORT", 8000),
+            api_keys=env_pairs("API_KEYS"),
         )
 
 
