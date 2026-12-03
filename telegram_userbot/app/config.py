@@ -185,6 +185,10 @@ def setup_logging() -> logging.Logger:
     fmt = logging.Formatter(
         "%(asctime)s | %(levelname)-7s | %(message)s", "%Y-%m-%d %H:%M:%S"
     )
+    if os.getenv("LOG_FORMAT", "text").strip().lower() == "json":
+        from app.monitoring.logging import JsonFormatter
+
+        fmt = JsonFormatter()               # LOG_FORMAT=json — mashina o'qishi uchun
 
     console = logging.StreamHandler()
     console.setFormatter(fmt)

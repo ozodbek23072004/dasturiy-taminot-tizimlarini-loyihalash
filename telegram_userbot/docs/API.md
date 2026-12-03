@@ -13,6 +13,7 @@ Mashina o'qiydigan shartnoma: [`openapi.json`](openapi.json).
 | Metod | Yo'l | Tavsif | Muvaffaqiyatli javob |
 |---|---|---|---|
 | `GET` | `/health` | Xizmat holati | 200 |
+| `GET` | `/metrics` | Prometheus ko'rsatkichlari | 200 |
 | `GET` | `/whoami` | Joriy API kalitning roli | 200 |
 | `GET` | `/chats` | Chatlar ro'yxati | 200 |
 | `GET` | `/chats/{chat_id}/messages` | Chat tarixi | 200 |
@@ -30,6 +31,16 @@ Bot ishlayaptimi, qaysi provayder va model bilan.
 | Kod | Ma'nosi |
 |---|---|
 | 200 | Successful Response → `HealthOut` |
+
+### `GET /metrics`
+
+**Prometheus ko'rsatkichlari**
+
+Ko'rsatkichlarni Prometheus matn formatida qaytaradi (scrape uchun).
+
+| Kod | Ma'nosi |
+|---|---|
+| 200 | Successful Response |
 
 ### `GET /whoami`
 

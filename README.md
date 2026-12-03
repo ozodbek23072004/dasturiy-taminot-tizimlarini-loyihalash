@@ -32,6 +32,7 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
     │   ├── api/               # REST API: FastAPI, Swagger, /health /chats, kalit+rol
     │   ├── db/                # SQLite ulanishi va sxema migratsiyalari
     │   ├── events/            # hodisalar shinasi va ishlovchilar
+    │   ├── monitoring/        # metrika, so'rov jurnali, Prometheus
     │   ├── config.py          # Settings — Singleton (DATA_DIR)
     │   ├── factories.py       # Factory: provayder, tarix, bo'laklash
     │   ├── container.py       # composition root (DI)
@@ -70,7 +71,7 @@ Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, h
 | L11 | Tizimni birlik va integratsion sinovlardan o'tkazish | ✅ |
 | L12 | Uzluksiz integratsiyalash va avtomatlashtirilgan sinov jarayoni | ✅ |
 | L13 | Foydalanuvchini autentifikatsiyalash va vakolatlarni boshqarish | ✅ |
-| L14 | Jurnal yuritish, ko'rsatkichlarni yig'ish va monitoring | ⬜ |
+| L14 | Jurnal yuritish, ko'rsatkichlarni yig'ish va monitoring | ✅ |
 | L15 | Kompleks integratsiyalash, sinovdan o'tkazish va natijalar tahlili | ⬜ |
 
 ## Amaliy loyiha: Telegram AI Userbot
@@ -137,11 +138,13 @@ python scripts/demo_api.py message
 python scripts/demo_api.py chats
 python scripts/demo_api.py paths        # OpenAPI yo'llari jadvali
 python scripts/demo_auth.py             # kalit va rollar jadvali
+python scripts/demo_metrics.py          # jurnal va Prometheus ko'rsatkichlari
 ```
 
 | Metod | Yo'l | Kerakli rol | Vazifasi |
 |---|---|---|---|
 | GET | `/health` | — | xizmat holati: provayder, model, uptime |
+| GET | `/metrics` | — | Prometheus ko'rsatkichlari (scrape) |
 | GET | `/whoami` | viewer | kalit qaysi rolga ega |
 | GET | `/chats` | viewer | tarixi bor chatlar ro'yxati |
 | GET | `/chats/{chat_id}/messages` | viewer | chat tarixi |
@@ -178,6 +181,7 @@ Texnik hujjatlar [`telegram_userbot/docs/`](telegram_userbot/docs/) papkasida:
 | [`SINOVLAR.md`](telegram_userbot/docs/SINOVLAR.md) | birlik/integratsion testlar, qamrov | qo'lda |
 | [`CI.md`](telegram_userbot/docs/CI.md) | workflow, qadamlar, lokal tekshiruv | qo'lda |
 | [`AUTENTIFIKATSIYA.md`](telegram_userbot/docs/AUTENTIFIKATSIYA.md) | API kalitlari, rollar, 401/403 | qo'lda |
+| [`MONITORING.md`](telegram_userbot/docs/MONITORING.md) | jurnal, metrika, Prometheus, /metrics | qo'lda |
 | [`openapi.json`](telegram_userbot/docs/openapi.json) | mashina o'qiydigan shartnoma | OpenAPI sxemasi |
 
 Yasaladigan hujjatlar qo'lda tahrirlanmaydi:

@@ -10,6 +10,7 @@ from __future__ import annotations
 import time
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import PlainTextResponse
 
 from app.api.auth import Role, require_role
 from app.api.schemas import (
@@ -52,6 +53,31 @@ def health(request: Request) -> HealthOut:
         split_strategy=settings.split_strategy,
         replies_sent=len(getattr(container.sender, "sent", [])),
     )
+
+
+@router.get(
+    "/metrics",
+    response_class=PlainTextResponse,
+    tags=["monitoring"],
+    summary="Prometheus ko'rsatkichlari",
+)
+def metrics(request: Request) -> PlainTextResponse:
+    """Ko'rsatkichlarni Prometheus matn formatida qaytaradi (scrape uchun)."""
+    container = get_container(request)
+    registry = request.app.state.metrics
+
+    registry.describe("userbot_uptime_seconds", "Xizmat ishlagan vaqt (sekund)")
+    registry.describe("userbot_ai_enabled", "AI yoqilganmi (1 yoki 0)")
+    registry.describe("userbot_replies_sent", "Yuborilgan javoblar soni")
+
+    registry.gauge("userbot_uptime_seconds", time.time() - container.started_at)
+    registry.gauge("userbot_ai_enabled", 1 if container.state.ai_enabled else 0)
+    registry.gauge(
+        "userbot_replies_sent",
+        float(len(getattr(container.sender, "sent", []))),
+    )
+
+    return PlainTextResponse(registry.render())
 
 
 @router.get(

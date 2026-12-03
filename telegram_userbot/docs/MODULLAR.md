@@ -199,6 +199,7 @@ REST yo'llari — yadro ustidagi yupqa qatlam.
 |---|---|
 | `def get_container(request)` | Joriy ilovadagi konteyner (bog'liqliklar bir marta yasaladi). |
 | `def health(request)` | Bot ishlayaptimi, qaysi provayder va model bilan. |
+| `def metrics(request)` | Ko'rsatkichlarni Prometheus matn formatida qaytaradi (scrape uchun). |
 | `def whoami(request, role)` | Kalit qaysi rolga ega ekanini qaytaradi. |
 | `def list_chats(request)` | Tarixi bor chatlar va ulardagi xabarlar soni. |
 | `def chat_messages(chat_id, request)` | Shu chat uchun saqlangan oxirgi xabarlar. |
@@ -516,6 +517,63 @@ Ishga tushirish nuqtasi.
 | `def print_check()` | `--check` rejimi: qatlamlar va sozlamalar holatini ko'rsatadi. |
 | `async def main()` | Telegram'ga ulanadi va uzilishgacha ishlaydi. |
 | `def run()` | Buyruq qatorini o'qib, `--check` yoki botni ishga tushiradi. |
+
+## `app/monitoring/__init__.py`
+
+Monitoring paketi.
+
+## `app/monitoring/logging.py`
+
+Tuzilgan (JSON) log formati — mashina o'qishi uchun.
+
+| Sinf | Vazifasi |
+|---|---|
+| `JsonFormatter` | Log yozuvini bitta qatorli JSON ga aylantiradi. |
+
+**`JsonFormatter` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `format()` | Yozuvni `time`, `level`, `logger`, `message` maydonlari bilan beradi. |
+
+## `app/monitoring/metrics.py`
+
+Ko'rsatkichlar registri va Prometheus formati.
+
+| Sinf | Vazifasi |
+|---|---|
+| `Metrics` | Ko'rsatkichlar registri — hisoblagich, gauge va kuzatuvlar. |
+| `MetricsListener` | Hodisalarni `userbot_events_total` hisoblagichiga aylantiradi. |
+
+**`Metrics` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `describe()` | Metrika uchun izoh (`# HELP`) yozadi. |
+| `inc()` | Hisoblagichni `value` ga oshiradi. |
+| `gauge()` | Gauge qiymatini o'rnatadi. |
+| `observe()` | Kuzatuvni ro'yxatga qo'shadi (davomiylik, hajm va h.k.). |
+| `counter_value()` | Bitta hisoblagichning qiymati. |
+| `gauge_value()` | Bitta gauge'ning qiymati (bo'lmasa 0). |
+| `snapshot()` | Barcha ko'rsatkichlarning nusxasi (test va JSON uchun). |
+| `render()` | Barcha ko'rsatkichlarni Prometheus matn formatida qaytaradi. |
+
+| Funksiya | Vazifasi |
+|---|---|
+
+## `app/monitoring/middleware.py`
+
+So'rov jurnali va davomiylik ko'rsatkichi.
+
+| Sinf | Vazifasi |
+|---|---|
+| `RequestLogMiddleware` | So'rovni o'lchaydi, jurnalga yozadi va ko'rsatkichni yangilaydi. |
+
+**`RequestLogMiddleware` metodlari**
+
+| Metod | Vazifasi |
+|---|---|
+| `dispatch()` | So'rovni bajaradi va natijani qayd etadi. |
 
 ## `app/ports/__init__.py`
 

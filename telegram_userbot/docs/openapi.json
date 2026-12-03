@@ -558,6 +558,28 @@
         ]
       }
     },
+    "/metrics": {
+      "get": {
+        "description": "Ko'rsatkichlarni Prometheus matn formatida qaytaradi (scrape uchun).",
+        "operationId": "metrics_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Prometheus ko'rsatkichlari",
+        "tags": [
+          "monitoring"
+        ]
+      }
+    },
     "/whoami": {
       "get": {
         "description": "Kalit qaysi rolga ega ekanini qaytaradi.",
@@ -624,6 +646,10 @@
     {
       "description": "Chatlar va xabarlar",
       "name": "chats"
+    },
+    {
+      "description": "Ko'rsatkichlar va monitoring",
+      "name": "monitoring"
     }
   ]
 }
