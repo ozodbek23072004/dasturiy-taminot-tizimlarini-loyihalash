@@ -21,6 +21,11 @@ def main() -> None:
     if "--port" in sys.argv:
         port = int(sys.argv[sys.argv.index("--port") + 1])
 
+    if "--panel" in sys.argv:
+        print(f"Admin panel → http://{settings.api_host}:{port}")
+        uvicorn.run("app.panel.server:app", host=settings.api_host, port=port, access_log=False)
+        return
+
     print("=" * 60)
     print("  Telegram AI Userbot — REST API")
     print("=" * 60)

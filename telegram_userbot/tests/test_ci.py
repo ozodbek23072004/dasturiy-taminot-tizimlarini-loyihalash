@@ -43,8 +43,13 @@ def test_workflow_runs_on_push_and_pull_request(workflow):
     assert "pull_request" in found
 
 
-def test_workflow_has_a_single_check_job(workflow):
-    assert set(workflow["jobs"]) == {JOB}
+def test_deploy_only_after_main_push_checks(workflow):
+    deploy = workflow["jobs"]["deploy"]
+    assert deploy["needs"] == JOB
+    assert deploy["if"] == "github.event_name == 'push' && github.ref == 'refs/heads/main'"
+    assert deploy["environment"]["name"] == "serfayz"
+    assert "GITHUB_SHA" in deploy["steps"][0]["run"]
+    assert "StrictHostKeyChecking=yes" in deploy["steps"][0]["run"]
 
 
 def test_workflow_uses_python_312(workflow):

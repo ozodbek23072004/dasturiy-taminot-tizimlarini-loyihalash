@@ -1,0 +1,103 @@
+.telegramLaunch { color:var(--green); border-color:var(--green); margin-bottom:-6px }
+.telegramLaunch:disabled,#tgPager button:disabled { cursor:default; background:var(--bg); color:var(--muted); border-color:var(--line); opacity:1 }
+article .sales { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+article .sales button:last-child { grid-column:1/-1 }
+#telegram { width:min(940px,96%); overflow-wrap:anywhere }
+.tgHead { padding:22px 26px; justify-content:start; gap:14px }
+.tgHead .badge { margin:0; flex:none }
+.tgHead p { font-size:14px; margin-top:3px }
+#tgClose,#tgRefresh { margin-left:auto; flex:none }
+#tgTabs { display:grid; grid-template-columns:repeat(4,1fr); border-bottom:1px solid var(--line); padding:0 22px }
+#tgTabs button { padding:10px 5px; color:var(--muted); border:0; border-bottom:3px solid transparent; border-radius:10px 10px 0 0 }
+#tgTabs [aria-pressed=true] { color:var(--deep); background:var(--mint); border-color:var(--green) }
+#tgStatus { margin:0; padding:9px 22px; font-size:14px; border-radius:0 }
+#tgStatus:not(.error) { background:var(--mint); color:var(--deep) }
+#tgStatus:empty { display:none }
+#telegram[aria-busy=true] #tgBody { opacity:.7 }
+#tgBody { transition:opacity var(--ease) }
+.tgSplit { display:grid; grid-template-columns:minmax(265px,35%) minmax(0,1fr); height:clamp(355px,61dvh,650px) }
+#tgDirectory,#tgDetail { min-height:0; display:flex; flex-direction:column }
+#tgDirectory { border-right:1px solid var(--line) }
+#tgLookup,#tgDirectory h3,.tgPeer,#tgSend { padding:16px }
+#tgLookup button,#tgSend button { padding-inline:13px }
+#tgLookup input { min-width:0; font-size:15px }
+#tgList,#tgFeed,#tgDetail { overflow:auto; overscroll-behavior:contain }
+#tgList { padding:0 8px; flex:1 }
+#tgList p { padding:16px }
+.tgEntry { display:flex; align-items:center }
+.tgEntry [data-peer] { flex:1; min-width:0; justify-content:start; padding:12px 10px; border:none; text-align:left }
+.tgEntry [aria-pressed=true] { background:var(--mint); color:var(--deep) }
+.tgEntry span:last-child { min-width:0 }
+.tgEntry bdi,.tgEntry small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.tgEntry small,.tgPeer small { font-weight:400; font-size:13px; margin:2px 0 0 }
+.tgAvatar { border-radius:50%; width:38px; height:38px; flex:none; display:grid; place-items:center; background:var(--bg); color:var(--green) }
+.tgRemove { color:var(--danger); flex:none }
+.tgRemove:hover { background:#fff0ec }
+#tgPager { padding:10px 15px; border-top:1px solid var(--line); font-variant-numeric:tabular-nums }
+#tgPager button,#tgReturn { padding:6px 12px; font-size:14px; min-height:38px }
+#tgDetail { background:var(--bg) }
+.tgBlank { text-align:center; max-width:340px; padding:20px; margin:auto }
+.tgBlank svg { color:var(--green); width:44px; height:44px; margin-bottom:12px }
+.tgBlank p,.tgForm p { font-size:15px }
+.tgPeer,#tgSend { background:var(--paper); flex:none }
+.tgPeer { border-bottom:1px solid var(--line); padding-block:10px }
+.tgPeer h3 { font-size:18px }
+#tgFeed { flex:1; padding:12px 16px; overflow-anchor:none; scroll-padding:12px }
+#tgFeed .bubble { overflow-wrap:anywhere; max-width:92% }
+#tgFeed .row { white-space:normal }
+#tgFeed .tgRemove { min-height:32px; width:32px; margin:-4px -6px 0 0 }
+#tgFeed .tgRemove svg { width:16px }
+#tgOlder { margin:auto; font-size:14px; padding:7px 12px }
+#tgSend { border-top:1px solid var(--line); padding:12px }
+#tgSend textarea { resize:none; min-height:56px; padding:8px 12px }
+#tgSend button { min-height:50px }
+.tgForm { padding:30px; width:min(100%,480px); margin:0 auto }
+#tgDetail .tgForm { margin:auto }
+.tgForm select { width:100% }
+.tgProfile { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+#tgPhoto { border-left:1px solid var(--line) }
+#tgPhoto canvas { display:block; width:104px; border-radius:50%; margin:16px auto; background:var(--paper) }
+#tgConfirm { padding:26px; overflow-wrap:anywhere }
+#tgPreview { margin-top:16px; color:var(--ink) }
+.tgMobile { display:none }
+@media(max-width:700px) {
+  #telegram { max-height:97dvh }
+  .tgHead { padding:14px }
+  #tgTabs { padding:0 5px }
+  #tgTabs button { flex-direction:column; gap:4px; font-size:13px; padding-inline:2px }
+  .tgSplit { grid-template-columns:minmax(0,1fr); height:clamp(330px,63dvh,640px) }
+  #tgDirectory { border:0 }
+  .tgSplit.tgSelected #tgDirectory,.tgSplit:not(.tgSelected) #tgDetail { display:none }
+  #tgTabs:has([data-view=contacts][aria-pressed=true]) ~ #tgBody .tgSplit:not(.tgSelected) {
+    height:auto; grid-template-rows:auto 45dvh }
+  #tgTabs:has([data-view=contacts][aria-pressed=true]) ~ #tgBody .tgSplit:not(.tgSelected) #tgDetail {
+    display:flex; grid-row:1 }
+  .tgMobile { display:flex }
+  .tgProfile { display:block }
+  .tgForm { padding:20px }
+  #tgPhoto { border-left:0; border-top:1px solid var(--line) }
+  #tgFeed { padding:8px }
+  #tgLookup input { font-size:16px }
+  #tgStatus { padding:7px 12px }
+  .tgPeer { padding:8px 10px }
+}
+#tgAI { flex:none; padding:8px 12px; flex-wrap:wrap; background:var(--paper); border-bottom:1px solid var(--line) }
+#tgAI small { flex:1 1 125px }
+#tgAI button { min-height:38px; font-size:14px; padding:6px 12px; transition:background var(--ease) }
+#tgToggle[aria-pressed=true] { background:var(--mint); color:var(--deep); border-color:var(--green) }
+#tgDraft { background:var(--deep); color:var(--paper) }
+#tgDetail #tgFeed { min-height:95px }
+#tgPlan { margin:0; background:var(--mint); color:var(--deep); flex:none; border-bottom:1px solid var(--line) }
+#tgPlan summary { cursor:pointer; padding:11px 16px; font-weight:700 }
+#tgSchedule { display:grid; gap:10px; padding:2px 16px 14px }
+#tgSchedule label { margin:0 }
+#tgSchedule input:not([type=checkbox]),#tgSchedule select { margin-top:4px; padding:8px; min-width:0 }
+.tgWhen { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:10px }
+#tgSchedule .row { flex-wrap:wrap }
+#tgTimes { max-height:32dvh; overflow:auto; padding:5px; margin:-5px }
+.tgSlot { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:6px; align-content:start; align-items:end }
+.tgSlot button { padding:8px; min-height:40px }
+.tgSlot button:disabled { opacity:.5; cursor:default }
+.tgSlot small { grid-column:1/-1 }
+.tgSlot small:empty { display:none }
+#tgAddTime { padding:6px 10px; min-height:36px }

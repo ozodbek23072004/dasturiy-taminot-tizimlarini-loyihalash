@@ -29,6 +29,10 @@ class ShouldReply:
         self.policy = policy
 
     def __call__(self, message: ChatMessage, state: BotState) -> bool:
+        return self.eligible(message, state) and self.sample()
+
+    def eligible(self, message: ChatMessage, state: BotState) -> bool:
+        """Tasodifiy javob ehtimolidan oldin xabarni qabul qilish qoidalarini tekshiradi."""
         policy = self.policy
 
         if not message.is_private:
@@ -47,5 +51,8 @@ class ShouldReply:
         if not state.is_active(message.chat_id):
             return False
 
-        # ixtiyoriy: ba'zi xabarlarga javob bermaslik
-        return random.random() <= policy.reply_chance
+        return True
+
+    def sample(self) -> bool:
+        """Javob berish ehtimolini qo‘llaydi."""
+        return random.random() < self.policy.reply_chance

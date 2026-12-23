@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Muloqot · Telegram AI</title>
+  <link rel="icon" href="/static/brand.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/telegram.css">
+  <script defer src="/static/panel.js"></script>
+  <script defer src="/static/leads.js"></script>
+  <script defer src="/static/chats.js"></script>
+  <script defer src="/static/telegram.js"></script>
+</head>
+<body>
+  <div id="loading" role="status">Panel yuklanmoqda…</div>
+  <main id="login" hidden>
+    <div class="welcome">
+      <div class="picture">
+        <div class="brand"><img src="/static/brand.svg" alt="">Muloqot</div>
+        <img class="network" src="/static/network.svg" alt="">
+        <div><h1>Barcha loyihalar<br>bir joyda.</h1><p>Telegramdagi AI yordamchilaringizni bitta paneldan boshqaring.</p></div>
+      </div>
+      <form id="access">
+        <div class="brand mobile"><img src="/static/brand.svg" alt="">Muloqot</div>
+        <span class="badge" data-icon="lock"></span>
+        <h2>Panelga kirish</h2>
+        <p>Davom etish uchun admin parolini kiriting.</p>
+        <label for="password">Admin paroli</label>
+        <div class="secret"><input id="password" type="password" autocomplete="current-password" required maxlength="256">
+          <button type="button" class="icon" id="reveal" aria-label="Parolni ko‘rsatish" data-icon="eye"></button></div>
+        <p class="error" role="alert"></p>
+        <button class="primary wide">Kirish <span data-icon="next"></span></button>
+        <details><summary>Parolni qayerdan topaman?</summary><p>Serverda PANEL_PASSWORD belgilanmagan bo‘lsa, parol <code>panel-data/admin-password</code> faylida.</p></details>
+      </form>
+    </div>
+  </main>
+  <div id="workspace" hidden>
+    <header><div class="wrap top">
+      <div class="brand"><img src="/static/brand.svg" alt="">Muloqot</div>
+      <nav aria-label="Asosiy">
+        <button data-page="projects" aria-pressed="true"><span data-icon="grid"></span>Loyihalar</button>
+        <button data-page="settings" aria-pressed="false"><span data-icon="spark"></span>AI sozlamalari</button>
+      </nav>
+      <div class="admin"><span class="avatar">A</span>Admin<button class="icon" id="logout" aria-label="Chiqish" title="Chiqish" data-icon="exit"></button></div>
+    </div></header>
+    <main class="wrap">
+      <p id="warning" class="error" role="alert"></p>
+      <section id="projects">
+        <div class="row heading">
+          <div><h1>Loyihalar</h1><p id="counts"></p></div>
+          <button class="primary" id="add"><span data-icon="plus"></span>Loyiha qo‘shish</button>
+        </div>
+        <div class="row filters" hidden>
+          <div class="search"><span data-icon="search"></span><input id="query" aria-label="Loyihani qidirish" placeholder="Nomi yoki raqam bo‘yicha qidirish" type="search"></div>
+          <select id="filter" aria-label="Holat bo‘yicha saralash">
+            <option value="">Barcha holatlar</option><option value="active">Faol</option><option value="paused">Pauzada</option><option value="offline">Ulanmagan</option>
+          </select>
+        </div>
+        <div id="list"></div>
+        <div id="empty" class="surface" hidden><img src="/static/network.svg" alt="">
+          <h2>Birinchi loyihangizni ulang</h2><p>Telefon raqami va Telegram kodini kiriting, AI vazifasini yozing.<br>Kerak bo‘lsa, bilim bazasini ham yuklang.</p>
+          <button class="primary" id="start">Boshlash <span data-icon="next"></span></button>
+        </div>
+      </section>
+      <section id="settings" hidden>
+        <div class="heading"><h1>AI sozlamalari</h1><p>Barcha loyihalar uchun umumiy qoidalar.</p></div>
+        <form class="surface" id="policy">
+          <label for="defaultModel">Standart model</label>
+          <input id="defaultModel" list="models" required maxlength="160" autocomplete="off">
+          <div class="row catalog">
+            <button type="button" id="discover">Modellarni olish</button>
+            <select id="catalog" aria-label="Provayder modellari" hidden></select>
+          </div>
+          <small>Ro‘yxatdan tanlang yoki provayderdagi model ID sini yozing. Alohida model tanlangan loyihalar o‘zgarmaydi.</small>
+          <label for="prompt">Umumiy tizim ko‘rsatmasi</label>
+          <textarea id="prompt" rows="8" required maxlength="6000"></textarea>
+          <small>Har bir loyihaning vazifasi shu ko‘rsatmaga qo‘shiladi.</small>
+          <p class="error" role="alert"></p>
+          <button class="primary">Saqlash</button>
+        </form>
+      </section>
+      <datalist id="models"></datalist>
+    </main>
+  </div>
+  <dialog aria-labelledby="title">
+    <form id="editor">
+      <div class="row"><h2 id="title"></h2><button class="icon" id="close" type="button" aria-label="Yopish" data-icon="close"></button></div>
+      <div id="steps"></div>
+      <div id="fields"></div>
+      <p class="error" role="alert"></p>
+      <footer class="row"><button id="back" type="button">Bekor qilish</button><button id="submit" class="primary"></button></footer>
+    </form>
+  </dialog>
+  <dialog id="telegram" aria-labelledby="tgTitle">
+    <div class="row tgHead">
+      <div class="badge" data-icon="plane"></div>
+      <div><h2 id="tgTitle">Telegram</h2><p id="tgAccount"></p></div>
+      <button class="icon" id="tgClose" aria-label="Yopish" data-icon="close"></button>
+    </div>
+    <div id="tgTabs" role="group" aria-label="Telegram bo‘limlari">
+      <button data-view="chats"><span data-icon="chat"></span>Chatlar</button>
+      <button data-view="contacts"><span data-icon="people"></span>Kontaktlar</button>
+      <button data-view="create"><span data-icon="plus"></span>Yaratish</button>
+      <button data-view="profile"><span data-icon="user"></span>Profil</button>
+    </div>
+    <p id="tgStatus" role="status"></p>
+    <div id="tgBody"></div>
+  </dialog>
+  <dialog id="tgConfirm" aria-labelledby="tgQuestion">
+    <h2 id="tgQuestion">O‘chirishni tasdiqlaysizmi?</h2>
+    <p id="tgPreview"></p>
+    <small id="tgExpiry"></small>
+    <footer class="row">
+      <button id="tgCancel">Bekor qilish</button>
+      <button id="tgAccept" class="primary red">O‘chirish</button>
+    </footer>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

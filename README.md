@@ -24,6 +24,8 @@ Amaliy laboratoriya ishlari to'plami va ulardan biri sifatida yozilgan amaliy lo
 │   ├── Laboratoriya_ishi_9.docx
 │   └── Laboratoriya_ishi_10.docx
 └── telegram_userbot/          # amaliy loyiha (Telethon + OpenAI)
+    ├── README.md            # to'liq o'rnatish va foydalanish qo'llanmasi
+    ├── run.sh               # bir buyruq bilan ishga tushirish
     ├── app/
     │   ├── domain/            # obyektlar, qoidalar, splitting (Strategy)
     │   ├── ports/             # interfeyslar: AIProvider, MessageSender, ...
@@ -76,9 +78,9 @@ Jadval (`Pasted image.png`) bo'yicha mashg'ulotlar L1–L15 ni tashkil qiladi, h
 
 ## Amaliy loyiha: Telegram AI Userbot
 
-Shaxsiy Telegram akkauntga (MTProto) ulanib, **faqat kiruvchi shaxsiy xabarlarga** AI orqali javob beradi. Guruhlar, kanallar, botlar va tizim xabarlari e'tiborsiz qoldiriladi.
+[Muloqot paneli](https://tgai.ozodbek.codes) orqali Telegram akkauntlarini boshqarish, tanlangan chat va guruhlarga AI javoblarini yoqish va kanallarga rasmli postlarni jadval asosida joylash mumkin. `main` ga push qilinganda GitHub Actions tekshiruvlaridan o‘tgan versiya avtomatik ravishda Serfayz VPS ga chiqariladi.
 
-**Imkoniyatlar**
+**Konsol rejimi imkoniyatlari**
 
 - `telethon` orqali shaxsiy akkauntga ulanish (`API_ID` / `API_HASH`)
 - **Insoniy javob**: javob uzunligiga qarab 1–3 ta qisqa xabarga bo'linadi, real yozish tezligida "yozmoqda..." ko'rsatiladi, o'qish pauzalari qo'shiladi
@@ -92,13 +94,25 @@ Shaxsiy Telegram akkauntga (MTProto) ulanib, **faqat kiruvchi shaxsiy xabarlarga
 
 **Ishga tushirish**
 
+[Muhitni sozlagach](telegram_userbot/README.md) panelni quyidagi skript bilan oching.
+
+```bash
+cd telegram_userbot
+./run.sh          # botni ishga tushiradi
+./run.sh --check  # sozlamalarni tekshiradi (tarmoqsiz)
+```
+
+Konsol rejimi uchun:
+
 ```bash
 cd telegram_userbot
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env      # API_ID, API_HASH, AI_API_KEY ni to'ldiring
-python bot.py             # birinchi ishga tushishda telefon raqami + kod so'raydi
+python -m app.main        # birinchi ishga tushishda telefon raqami + kod so'raydi
 ```
+
+Batafsil foydalanish qo'llanmasi: [`telegram_userbot/README.md`](telegram_userbot/README.md).
 
 **Telegram'siz sinash**
 

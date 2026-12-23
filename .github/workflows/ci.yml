@@ -8,7 +8,7 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -51,3 +51,39 @@ jobs:
       - name: Konteyner konfiguratsiyasi
         working-directory: telegram_userbot
         run: python scripts/check_docker.py
+
+      - name: Panel va deploy skriptlari
+        working-directory: telegram_userbot
+        run: |
+          for file in app/panel/static/*.js; do node --check "$file"; done
+          for file in deploy.sh scripts/deploy_*.sh; do bash -n "$file"; done
+
+  deploy:
+    name: Serfayz VPS
+    needs: tekshiruv
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions: {}
+    environment:
+      name: serfayz
+      url: https://tgai.ozodbek.codes
+    steps:
+      - name: Tekshirilgan commitni o‘rnatish
+        env:
+          DEPLOY_KEY: ${{ secrets.SERFAYZ_DEPLOY_KEY }}
+          TARGET: ${{ secrets.SERFAYZ_TARGET }}
+          HOST_KEY: ${{ secrets.SERFAYZ_HOST_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$work/key"
+          printf '%s\n' "$HOST_KEY" > "$work/known_hosts"
+          unset DEPLOY_KEY HOST_KEY
+          ssh -T -i "$work/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$work/known_hosts" \
+            -o ConnectTimeout=20 -o ServerAliveInterval=20 "$TARGET" "$GITHUB_SHA"
+          curl -fsS --retry 3 --max-time 15 https://tgai.ozodbek.codes/health

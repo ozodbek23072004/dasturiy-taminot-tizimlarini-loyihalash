@@ -32,10 +32,11 @@ ENV PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" \
     DATA_DIR=/data \
     API_HOST=0.0.0.0 \
-    AI_PROVIDER=demo \
+    AI_PROVIDER=openai \
     HISTORY_BACKEND=sqlite
 
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
 
 # root emas: buzilish yuz bersa ham huquqlar cheklangan bo'ladi
 RUN useradd --create-home --uid 1000 bot \
@@ -54,4 +55,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
     CMD python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=2)"
 
-CMD ["python", "-m", "app.api"]
+CMD ["python", "-m", "app.api", "--panel"]

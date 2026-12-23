@@ -17,3 +17,7 @@ data/
 coverage.json
 htmlcov/
 .pytest_cache/
+
+/panel-data/
+
+/run.out

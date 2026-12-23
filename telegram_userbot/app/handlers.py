@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from telethon import TelegramClient, events
 from telethon.errors import RPCError
 
+from app.account_commands import AccountCommands
 from app.config import log
 from app.container import Container
 from app.domain.events import HistoryCleared, MessageReceived
@@ -69,6 +70,7 @@ def _to_message(event: events.NewMessage.Event, profile: UserProfile) -> ChatMes
 def register(client: TelegramClient, container: Container) -> None:
     """Handlerlarni mijozga ulaydi."""
     buffer = DebounceBuffer()
+    AccountCommands(client, client.is_connected)
 
     @client.on(events.NewMessage(incoming=True))
     async def on_private(event: events.NewMessage.Event) -> None:

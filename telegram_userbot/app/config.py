@@ -91,7 +91,9 @@ class Settings:
     ai_keys: tuple[str, ...] = ()
     ai_base_url: str = "https://api.openai.com/v1"
     ai_model: str = "gpt-4o-mini"
+    ai_models: tuple[str, ...] = ()
     ai_timeout: float = 45.0
+    tavily_key: str = ""
 
     # Xulq-atvor
     only_contacts: bool = False
@@ -139,7 +141,9 @@ class Settings:
             ai_keys=env_list("AI_API_KEY"),
             ai_base_url=os.getenv("AI_BASE_URL", "https://api.openai.com/v1").strip(),
             ai_model=os.getenv("AI_MODEL", "gpt-4o-mini").strip(),
+            ai_models=env_list("AI_MODELS"),
             ai_timeout=env_float("AI_TIMEOUT", 45.0),
+            tavily_key=os.getenv("TAVILY_API_KEY", "").strip(),
             only_contacts=env_bool("ONLY_CONTACTS", False),
             max_input_chars=env_int("MAX_INPUT_CHARS", 1200),
             history_size=env_int("HISTORY_SIZE", 12),

@@ -1,7 +1,7 @@
 # Konteynerlashtirish
 
-Loyiha ikkita konteynerda ishga tushadi va ikkalasi ham bitta obrazdan
-foydalanadi: `api` — REST API, `bot` — Telegram userbot.
+Asosiy `api` xizmati admin panelini va barcha Telegram loyihalarini ishga tushiradi.
+`bot` profili eski bir akkauntli rejim uchun. Ayni akkauntni ikkala xizmatda ishlatmang.
 
 ## Obraz nega ikki bosqichli
 
@@ -27,6 +27,7 @@ Shu sababli pip, kesh va kompilyatorlar oxirgi obrazga tushmaydi.
 Konteyner ichida hamma yoziladigan fayl `/data` da turadi:
 
 ```text
+/data/panel-data/     # panel bazasi, maxfiy kalit va admin paroli
 /data/userbot.db      # suhbat tarixi
 /data/state.json      # .ai on/off holati
 /data/bot.log         # jurnal
@@ -47,7 +48,8 @@ keyin `8765:8000` port uzatish ishlaydi. Hostda esa standart qiymat
 ```bash
 docker build -t telegram-userbot:1.0 .
 
-docker compose up -d api                 # http://127.0.0.1:8765/docs
+mkdir -p data                            # UID 1000 yoza olishi kerak
+docker compose up -d api                 # http://127.0.0.1:8765/
 docker compose --profile bot up -d       # userbot ham qo'shiladi
 docker compose ps
 docker compose logs -f api
@@ -58,7 +60,7 @@ Bitta konteynerni qo'lda ham ishga tushirish mumkin:
 
 ```bash
 docker run --rm telegram-userbot:1.0 python -m app.main --check
-docker run --rm -p 8765:8000 telegram-userbot:1.0
+docker run --rm --env-file .env -v "$PWD/data:/data" -p 127.0.0.1:8765:8000 telegram-userbot:1.0
 ```
 
 ## HEALTHCHECK

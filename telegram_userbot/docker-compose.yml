@@ -1,6 +1,6 @@
 # Ikki xizmat, bitta obraz.
 #
-#   docker compose up -d api              # REST API: http://127.0.0.1:8765/docs
+#   docker compose up -d api              # Admin panel: http://127.0.0.1:8765/
 #   docker compose --profile bot up -d    # Telegram userbot ham
 #   docker compose logs -f api
 #   docker compose down
@@ -26,9 +26,9 @@ x-common: &common
 services:
   api:
     <<: *common
-    command: ["python", "-m", "app.api"]
+    command: ["python", "-m", "app.api", "--panel"]
     ports:
-      - "8765:8000"
+      - "127.0.0.1:8765:8000"
 
   bot:
     <<: *common
